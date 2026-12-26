@@ -601,40 +601,71 @@ function addTotal(s, d) {
    users/{uid}/students/{studentId}  one document per student (photo included)
    users/{uid}/meta/app              settings and current student             */
 const cloud = (() => {
-  let db, auth, user = null, ready = false, timer, sent = {};
+  let db, auth, user = null, ready = false, timer, sent = {}, unsub = [];
   const on = !!(window.FIREBASE_CONFIG && window.firebase);
   const show = s => { const b = $('#btnCloud'); if (b) b.textContent = {off:'☁️', wait:'⏳', ok:'✅', bad:'⚠️'}[s]; };
   const root = () => db.collection('users').doc(user.uid);
   const meta = () => ({settings:state.settings, currentId:state.currentId});
+  /* key order differs between Firestore and local objects, so compare with sorted keys */
+  const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v);
   async function flush() {
     if (!ready || !user) return;
-    const batch = db.batch(), next = {};
+    const batch = db.batch(), next = {}, prev = sent;
     let n = 0;
-    state.students.forEach(s => { const j = JSON.stringify(s); next[s.id] = j; if (sent[s.id] !== j) { batch.set(root().collection('students').doc(s.id), JSON.parse(j)); n++; } });
-    Object.keys(sent).forEach(id => { if (id !== '_meta' && !next[id]) { batch.delete(root().collection('students').doc(id)); n++; } });
-    next._meta = JSON.stringify(meta());
-    if (sent._meta !== next._meta) { batch.set(root().collection('meta').doc('app'), JSON.parse(next._meta)); n++; }
+    state.students.forEach(s => { const j = canon(s); next[s.id] = j; if (prev[s.id] !== j) { batch.set(root().collection('students').doc(s.id), JSON.parse(j)); n++; } });
+    Object.keys(prev).forEach(id => { if (id !== '_meta' && !next[id]) { batch.delete(root().collection('students').doc(id)); n++; } });
+    next._meta = canon(meta());
+    if (prev._meta !== next._meta) { batch.set(root().collection('meta').doc('app'), JSON.parse(next._meta)); n++; }
     if (!n) return;
     sent = next; show('wait');
     try { await batch.commit(); show('ok'); }
-    catch (e) { sent = {}; show('bad'); toast('⚠️ Cloud save failed · ' + esc(e.code || e.message)); }
+    catch (e) { sent = prev; show('bad'); toast('⚠️ Cloud save failed · ' + esc(e.code || e.message)); }
   }
-  async function pull() {
+  function refresh() {
+    if (!cur()) state.currentId = state.students[0] ? state.students[0].id : null;
+    save(); renderTop(); renderList(); renderTabs(); renderControls();
+    if (!spinning && !$('.reveal')) renderStage();
+  }
+  const fail = e => { show('bad'); toast('⚠️ Cloud: ' + esc(e.code || e.message)); };
+  /* live listeners: changes made on any other device show up here by themselves */
+  function listen() {
     show('wait');
-    try {
-      const [snap, m] = await Promise.all([root().collection('students').get(), root().collection('meta').doc('app').get().catch(() => null)]);
-      /* offline with an empty cache is NOT an empty account: never upload over it */
-      if (snap.empty && snap.metadata.fromCache) { show('bad'); toast('⚠️ Offline: connect to the internet, then reload'); return; }
-      sent = {};
-      if (!snap.empty) {
-        try { localStorage.setItem(KEY + '.beforeSync', JSON.stringify(state)); } catch (e) {}
-        const md = m && m.exists ? m.data() : {};
-        state = normState({...state, students:snap.docs.map(d => d.data()), settings:md.settings || state.settings, currentId:md.currentId || state.currentId});
-        state.students.forEach(s => sent[s.id] = JSON.stringify(s));
-        if (!cur()) state.currentId = state.students[0].id;
+    let first = true;
+    unsub.push(root().collection('students').onSnapshot({includeMetadataChanges:true}, snap => {
+      if (first) {
+        /* offline with an empty cache is NOT an empty account: never upload over it */
+        if (snap.empty && snap.metadata.fromCache) return;
+        first = false; sent = {};
+        if (!snap.empty) {
+          try { localStorage.setItem(KEY + '.beforeSync', JSON.stringify(state)); } catch (e) {}
+          state.students = snap.docs.map(d => normStudent(d.data()));
+          state.students.forEach(s => sent[s.id] = canon(s));
+        }
+        ready = true; show('ok'); refresh(); listenMeta(); return;
       }
-      ready = true; show('ok'); save(); renderAll();
-    } catch (e) { show('bad'); toast('⚠️ Cloud: ' + esc(e.code || e.message)); }
+      let changed = false;
+      snap.docChanges().forEach(c => {
+        if (c.doc.metadata.hasPendingWrites) return;
+        const i = state.students.findIndex(s => s.id === c.doc.id);
+        if (c.type === 'removed') { delete sent[c.doc.id]; if (i >= 0) { state.students.splice(i, 1); changed = true; } return; }
+        const s = normStudent(c.doc.data()), j = canon(s);
+        if (sent[s.id] === j) return;
+        sent[s.id] = j; changed = true;
+        if (i >= 0) Object.assign(state.students[i], s); else state.students.push(s);
+      });
+      if (changed) refresh();
+      if (!snap.metadata.hasPendingWrites) show('ok');
+    }, fail));
+  }
+  function listenMeta() {
+    let firstMeta = true;
+    unsub.push(root().collection('meta').doc('app').onSnapshot(m => {
+      if (!m.exists || m.metadata.hasPendingWrites) return;
+      const d = m.data();
+      state.settings = Object.assign(state.settings, d.settings || {});
+      if (firstMeta && state.students.some(s => s.id === d.currentId)) state.currentId = d.currentId;
+      firstMeta = false; sent._meta = canon(meta()); refresh();
+    }, fail));
   }
   return {
     start() {
@@ -642,7 +673,11 @@ const cloud = (() => {
       firebase.initializeApp(window.FIREBASE_CONFIG);
       auth = firebase.auth(); db = firebase.firestore();
       db.enablePersistence().catch(() => {});
-      auth.onAuthStateChanged(u => { user = u; ready = false; sent = {}; if (u) pull(); else { show('off'); this.open(); } });
+      auth.onAuthStateChanged(u => {
+        unsub.forEach(f => f()); unsub = [];
+        user = u; ready = false; sent = {};
+        if (u) { if ($('#clEmail')) closeModal(); listen(); } else { show('off'); this.open(); }
+      });
     },
     push() { clearTimeout(timer); timer = setTimeout(flush, 800); },
     open() {
