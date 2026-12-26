@@ -1,0 +1,1383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Star Buddies · 星星伙伴</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff6ea; --ink:#3a2c5c; --muted:#8b7ca8; --card:#fff; --line:#efe4fb;
+  --pri:#7b5cff; --pri-d:#5b3fe0; --pink:#ff6fae; --pink-d:#e2468e; --sun:#ffc93c; --sun-d:#e09a00;
+  --mint:#2fcf9c; --mint-d:#17a679; --red:#ff5d73; --red-d:#d83a52;
+  --font:'Baloo 2','ZCOOL KuaiLe','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  --cn:'ZCOOL KuaiLe','PingFang SC','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);overflow:hidden;
+  background-image:radial-gradient(circle at 10% 15%,#ffe3f1 0 140px,transparent 141px),radial-gradient(circle at 92% 88%,#e1efff 0 180px,transparent 181px),radial-gradient(#f0e2cf 1.3px,transparent 1.5px);
+  background-size:auto,auto,22px 22px}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:disabled{cursor:not-allowed;opacity:.5}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+.cn{font-family:var(--cn)}
+.hide{display:none!important}
+
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:290px 1fr;grid-template-rows:auto 1fr;height:100vh;gap:14px;padding:14px}
+.topbar{grid-column:1/-1;display:flex;align-items:center;gap:16px;background:var(--card);border-radius:24px;padding:8px 14px;box-shadow:0 4px 0 #ebdcf8,0 10px 30px rgba(90,60,160,.08)}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.logo{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,var(--sun),var(--pink));box-shadow:0 4px 0 #e0a4c6;animation:logoBob 3s ease-in-out infinite}
+@keyframes logoBob{50%{transform:rotate(-8deg) scale(1.06)}}
+.brand b{font-size:25px;line-height:1;display:block}
+.brand small{color:var(--muted);font-size:13px}
+.cur-chip{margin:0 auto;display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#f5efff,#fff1f7);border-radius:999px;padding:5px 8px 5px 5px;min-height:62px}
+.chip-empty{padding:0 16px;color:var(--muted);font-weight:700}
+.chip-txt b{font-size:24px;line-height:1;display:block}
+.chip-txt span{font-size:15px;color:var(--muted)}
+.chip-stats{display:flex;gap:6px;margin-left:8px}
+.chip-stats span{background:#fff;border-radius:16px;padding:4px 12px;font-weight:800;font-size:20px;text-align:center;line-height:1.05;box-shadow:0 3px 0 var(--line)}
+.chip-stats small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.chip-stats.bump span{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25) rotate(-4deg);background:#fff4c2}}
+.top-actions{display:flex;gap:8px;flex:none}
+.icon-btn{width:48px;height:48px;border-radius:16px;font-size:22px;background:#f7f2ff;box-shadow:0 4px 0 var(--line);transition:transform .1s}
+.icon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+
+.sidebar{background:var(--card);border-radius:24px;display:flex;flex-direction:column;min-height:0;box-shadow:0 4px 0 #ebdcf8,0 10px 30px rgba(90,60,160,.06);overflow:hidden}
+.side-head{padding:14px 14px 8px;display:flex;flex-direction:column;gap:8px}
+.side-head h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.side-head h3 .count{background:var(--pri);color:#fff;border-radius:999px;font-size:13px;padding:0 9px}
+.search{width:100%;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#fcfaff;outline:none}
+.search:focus{border-color:var(--pri)}
+.side-row{display:flex;gap:6px;align-items:center}
+.side-row select{flex:1;padding:6px 8px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:14px}
+.student-list{flex:1;overflow:auto;padding:4px 10px 10px}
+.stu{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:16px;cursor:pointer;border:2px solid transparent;margin-bottom:4px;transition:background .15s}
+.stu:hover{background:#faf6ff}
+.stu.on{background:#f1ebff;border-color:var(--pri)}
+.stu-txt{flex:1;min-width:0}
+.stu-txt b{display:block;font-size:17px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stu-txt small{color:var(--muted);font-size:13px}
+.stu-edit{font-size:17px;opacity:.35;padding:6px;border-radius:10px}
+.stu:hover .stu-edit,.stu.on .stu-edit{opacity:1}
+.stu-edit:hover{background:#fff}
+.list-empty{text-align:center;color:var(--muted);padding:30px 10px}
+.side-foot{padding:10px 12px 12px;border-top:2px dashed var(--line);display:flex;flex-direction:column;gap:6px}
+.side-foot .row{display:flex;gap:6px}
+.side-foot .btn{flex:1;font-size:13px;padding:8px 6px}
+.save-state{font-size:12px;color:var(--muted);text-align:center}
+.save-state.bad{color:var(--red)}
+
+.av{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 3px #fff,0 3px 0 3px rgba(60,40,100,.08);line-height:1}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+
+.main{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;flex:none}
+.tab{display:flex;align-items:center;gap:8px;background:#fff;padding:7px 14px 7px 10px;border-radius:18px;box-shadow:0 4px 0 var(--line);white-space:nowrap;font-weight:800;font-size:15px;line-height:1.05;text-align:left;transition:transform .12s}
+.tab .ti{font-size:26px}
+.tab small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.tab:hover{transform:translateY(-2px)}
+.tab.on{background:var(--pri);color:#fff;box-shadow:0 4px 0 var(--pri-d)}
+.tab.on small{color:#e7e0ff}
+.tab.on .ti{animation:wig 1.6s ease-in-out infinite}
+@keyframes wig{50%{transform:rotate(-12deg) scale(1.1)}}
+
+.stage{flex:1;position:relative;border-radius:28px;overflow:hidden;min-height:340px;background:#fff;box-shadow:0 5px 0 #ebdcf8,0 14px 34px rgba(90,60,160,.10)}
+.controls{flex:none;display:flex;gap:12px;align-items:center;justify-content:center;padding:10px 14px;background:var(--card);border-radius:24px;box-shadow:0 4px 0 #ebdcf8}
+.cbtn{--c:#fff;--d:#ddd;background:var(--c);color:#fff;font-size:22px;font-weight:800;padding:8px 22px;border-radius:20px;box-shadow:0 6px 0 var(--d);transition:transform .08s,box-shadow .08s;line-height:1.1}
+.cbtn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--d)}
+.cbtn.plus{--c:linear-gradient(#ffd75e,#ffb627);--d:#d98e00;color:#5a3b00;font-size:32px;padding:8px 42px}
+.cbtn.plus2{--c:linear-gradient(#5fe3b8,#2fcf9c);--d:var(--mint-d)}
+.cbtn.plus5{--c:linear-gradient(#ff92c4,#ff6fae);--d:var(--pink-d)}
+.cbtn.minus{--c:linear-gradient(#ddd4ee,#c6b9e0);--d:#a596c6}
+.cbtn.reset{--c:#fff;--d:var(--line);color:var(--ink);font-size:15px;border:2px solid var(--line);display:flex;gap:6px;align-items:center;text-align:left;padding:6px 14px}
+.cbtn.reset small{font-size:11px;color:var(--muted)}
+.c-sp{flex:1;max-width:60px}
+.kbd-hint{font-size:12px;color:var(--muted);text-align:center;line-height:1.2}
+
+.btn{background:#fff;border:2px solid var(--line);padding:9px 16px;border-radius:16px;font-weight:700;font-size:15px;box-shadow:0 4px 0 var(--line);transition:transform .08s,box-shadow .08s;line-height:1.15}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.primary{background:var(--pri);color:#fff;border-color:var(--pri);box-shadow:0 4px 0 var(--pri-d)}
+.btn.pink{background:var(--pink);color:#fff;border-color:var(--pink);box-shadow:0 4px 0 var(--pink-d)}
+.btn.danger{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 4px 0 var(--red-d)}
+.btn.soft-danger{color:var(--red-d);border-color:#ffd1d8;box-shadow:0 4px 0 #ffd1d8}
+.btn.big{font-size:19px;padding:13px 22px}
+.btn.small{font-size:13px;padding:6px 10px}
+
+/* ---------- shared stage bits ---------- */
+.info-card{position:absolute;top:16px;left:16px;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(4px);border-radius:22px;padding:12px 16px;max-width:330px;box-shadow:0 5px 0 rgba(60,40,100,.08)}
+.ic-title{font-size:22px;font-weight:800;line-height:1.1}
+.ic-sub{color:var(--muted);font-weight:700;font-size:15px}
+.ic-hint{font-size:15px;font-weight:700;margin-top:4px}
+.ic-tre{font-size:15px;margin-top:6px;font-weight:700}
+.bar{height:16px;background:#efe8fa;border-radius:99px;overflow:hidden;margin-top:8px;box-shadow:inset 0 2px 0 rgba(0,0,0,.05)}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd75e,#ff8fc1);transition:width .8s cubic-bezier(.3,1.4,.5,1);min-width:0}
+.bar.green i{background:linear-gradient(90deg,#9be27f,#2fcf9c)}
+.praise{position:absolute;left:50%;top:22%;z-index:30;transform:translate(-50%,0);font-size:54px;font-weight:800;color:#fff;text-align:center;line-height:1;pointer-events:none;
+  text-shadow:0 4px 0 #ff6fae,0 0 0 #ff6fae,3px 3px 0 #ff6fae,-3px 3px 0 #ff6fae,3px -3px 0 #ff6fae,-3px -3px 0 #ff6fae,0 10px 20px rgba(0,0,0,.2);animation:praise 1.5s ease forwards;white-space:nowrap}
+.praise span{display:block;font-size:34px;margin-top:6px}
+@keyframes praise{0%{transform:translate(-50%,30px) scale(.3);opacity:0}18%{transform:translate(-50%,0) scale(1.15);opacity:1}30%{transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{transform:translate(-50%,-50px) scale(.95);opacity:0}}
+.float-txt{position:fixed;z-index:200;font-weight:800;font-size:30px;color:#ff9f1a;pointer-events:none;text-shadow:0 2px 0 #fff,0 0 8px #fff;animation:floatUp 1s ease-out forwards;transform:translateX(-50%)}
+@keyframes floatUp{to{transform:translate(-50%,-90px);opacity:0}}
+@keyframes popIn{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes fade{from{opacity:0}}
+@keyframes rot{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* ---------- welcome ---------- */
+.welcome{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+  background:radial-gradient(circle at 20% 20%,#ffe8f3,transparent 40%),radial-gradient(circle at 80% 70%,#e5f3ff,transparent 45%),#fffdf8}
+.w-emoji{font-size:80px;animation:logoBob 3s ease-in-out infinite}
+.welcome h1{margin:6px 0 0;font-size:40px}
+.welcome h2{margin:0;font-size:30px;color:var(--pink)}
+.welcome p{color:var(--muted);font-size:18px;max-width:520px}
+.w-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* ---------- PET ---------- */
+.theme-pet{background:linear-gradient(#bfe6ff,#e8f6ff 55%,#fff7d9)}
+.cloud{position:absolute;background:#fff;border-radius:999px;height:38px;opacity:.95;animation:drift 40s linear infinite}
+.cloud::before,.cloud::after{content:'';position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:46px;height:46px;top:-22px;left:18px}.cloud::after{width:34px;height:34px;top:-14px;left:52px}
+.cloud.c1{width:120px;top:16%;left:62%}.cloud.c2{width:90px;top:30%;left:84%;animation-duration:55s}.cloud.c3{width:100px;top:8%;left:38%;animation-duration:70s}
+@keyframes drift{0%{transform:translateX(0)}50%{transform:translateX(-60px)}100%{transform:translateX(0)}}
+.hill{position:absolute;border-radius:50%}
+.hill.h1{left:-12%;bottom:-32%;width:70%;height:62%;background:#a4e589}
+.hill.h2{right:-16%;bottom:-36%;width:80%;height:64%;background:#86d670}
+.hill.h3{left:-5%;right:-5%;bottom:-12%;height:28%;background:#b6ee98;border-radius:50% 50% 0 0}
+.pet-center{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:3}
+.nest{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);width:230px;height:62px;border-radius:50%;background:repeating-linear-gradient(35deg,#b07a45 0 6px,#c99258 6px 12px);box-shadow:inset 0 8px 0 rgba(0,0,0,.12);z-index:2}
+.egg{width:170px;height:215px;position:relative;z-index:1;cursor:pointer;border-radius:50% 50% 48% 48%/60% 60% 40% 40%;
+  background:radial-gradient(circle at 33% 26%,rgba(255,255,255,.95) 0 7%,transparent 16%),radial-gradient(circle at 30% 62%,var(--e2) 0 9%,transparent 9.5%),radial-gradient(circle at 70% 42%,var(--e2) 0 7%,transparent 7.5%),radial-gradient(circle at 62% 80%,var(--e2) 0 6%,transparent 6.5%),radial-gradient(circle at 45% 18%,var(--e2) 0 5%,transparent 5.5%),linear-gradient(160deg,#fff,var(--e1) 60%);
+  box-shadow:inset -14px -18px 0 rgba(0,0,0,.06);transform-origin:50% 92%;animation:eggIdle 3s ease-in-out infinite}
+@keyframes eggIdle{50%{transform:rotate(3deg)}}
+.egg.wobble{animation:wobble .8s ease,eggIdle 3s .8s ease-in-out infinite}
+@keyframes wobble{20%{transform:rotate(-14deg)}40%{transform:rotate(11deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(4deg)}}
+.cracks{position:absolute;inset:0;width:100%;height:100%}
+.cracks path{fill:none;stroke:#6b4b2a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .4s}
+.cracks path.show{opacity:.85}
+.pet-wrap{position:relative;font-size:var(--size);line-height:1;cursor:pointer;z-index:2}
+.pet{filter:drop-shadow(0 8px 0 rgba(0,0,0,.08));animation:petIdle 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes petIdle{50%{transform:translateY(-8px) scale(1.03,.97)}}
+.pet-wrap.happy .pet{animation:petJump .8s cubic-bezier(.3,1.6,.5,1),petIdle 2.4s .8s ease-in-out infinite}
+@keyframes petJump{0%{transform:scale(1)}25%{transform:translateY(0) scale(1.2,.8)}55%{transform:translateY(-60px) scale(.9,1.1) rotate(-6deg)}100%{transform:translateY(0) scale(1)}}
+.crown{position:absolute;top:-.38em;left:50%;font-size:.42em;transform:translateX(-50%) rotate(-10deg);animation:petIdle 2.4s ease-in-out infinite}
+.sparks{position:absolute;top:-.1em;right:-.35em;font-size:.32em;animation:wig 1.4s infinite}
+.pet-shadow{width:calc(var(--size)*1.1);height:22px;border-radius:50%;background:rgba(40,90,40,.18);margin-top:-6px}
+.rainbow{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:440px;height:220px;z-index:0;opacity:.85;border-radius:220px 220px 0 0;
+  background:radial-gradient(circle at 50% 100%,transparent 0 124px,#c4a7ff 124px 140px,#7cc4ff 140px 156px,#6fe0b0 156px 172px,#ffe066 172px 188px,#ffb36b 188px 204px,#ff8a8a 204px 220px,transparent 220px)}
+.feed{position:absolute;left:50%;bottom:-10px;font-size:46px;z-index:9;animation:feed 1s ease-in forwards;pointer-events:none}
+@keyframes feed{0%{transform:translate(-50%,40px) scale(1.2);opacity:0}25%{opacity:1}100%{transform:translate(-50%,-150px) scale(.3);opacity:0}}
+.stage-steps{position:absolute;right:16px;top:16px;z-index:5;display:flex;gap:6px;background:rgba(255,255,255,.85);border-radius:20px;padding:8px 10px}
+.pst{text-align:center;opacity:.35;filter:grayscale(1);width:46px}
+.pst span{display:block;line-height:46px;height:46px}
+.pst small{font-weight:800;font-size:12px}
+.pst.on{opacity:1;filter:none}
+.pst.now{background:#fff4c7;border-radius:14px;box-shadow:0 3px 0 #f3d77b}
+.heart-pop{position:absolute;font-size:40px;pointer-events:none;z-index:10;animation:feed 1s ease-out reverse forwards}
+
+/* ---------- ROCKET ---------- */
+.theme-rocket{background:radial-gradient(ellipse at 75% 15%,#3d2b8e 0,transparent 55%),radial-gradient(ellipse at 10% 90%,#2a1a6a 0,transparent 50%),linear-gradient(#0a0f2e,#1b1350)}
+.space-svg{position:absolute;inset:0;width:100%;height:100%}
+.tw{animation:twinkle 2.4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.25}to{opacity:1}}
+.rocket-g{transition:transform 1.15s cubic-bezier(.45,0,.25,1)}
+.rocket-r{transition:transform .6s ease}
+.pl-en{fill:#fff;font-size:22px;font-weight:800;font-family:var(--font)}
+.pl-cn{fill:#cfc3ff;font-size:18px;font-family:var(--cn)}
+.halo{fill:none;stroke:#ffe27a;stroke-width:4;stroke-dasharray:8 8;animation:twinkle 1s infinite alternate}
+.space-hud{position:absolute;top:14px;left:14px;z-index:5;color:#fff;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);backdrop-filter:blur(4px);border-radius:20px;padding:10px 16px;max-width:360px}
+.space-hud .ic-title{color:#fff;font-size:20px}
+.space-hud .ic-hint{color:#ffe9a8}
+.space-hud .bar{background:rgba(255,255,255,.15)}
+.shoot{position:absolute;top:12%;left:70%;width:120px;height:2px;background:linear-gradient(90deg,#fff,transparent);transform:rotate(-25deg);opacity:0;animation:shoot 7s 2s linear infinite}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(-25deg)}2%{opacity:1}8%{opacity:0;transform:translate(-300px,140px) rotate(-25deg)}100%{opacity:0}}
+
+/* ---------- CAPSULE ---------- */
+.theme-capsule{background:radial-gradient(rgba(255,255,255,.7) 2.5px,transparent 3px) 0 0/28px 28px,linear-gradient(135deg,#ffd3ea,#ffeec8)}
+.cap-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%;padding:18px;flex-wrap:wrap;overflow:auto}
+.machine{width:260px;position:relative;flex:none}
+.globe{width:240px;height:240px;margin:0 auto;border-radius:50%;position:relative;overflow:hidden;border:8px solid #fff;background-color:#e8f6ff;box-shadow:0 6px 0 rgba(0,0,0,.08);z-index:1}
+.globe::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.95) 0 9%,rgba(255,255,255,.25) 10% 35%,transparent 60%);z-index:3;pointer-events:none}
+.ball{position:absolute;width:58px;height:58px;border-radius:50%;background:linear-gradient(180deg,var(--c) 0 50%,#fff 50% 100%);border:3px solid rgba(255,255,255,.85);box-shadow:inset -4px -6px 0 rgba(0,0,0,.07),0 2px 0 rgba(0,0,0,.08)}
+.globe.shake .ball{animation:jumble .16s ease-in-out infinite alternate;animation-delay:var(--d)}
+.globe.shake .ball:nth-child(odd){animation-direction:alternate-reverse}
+@keyframes jumble{from{transform:translate(-4px,0) rotate(-20deg)}to{transform:translate(6px,-26px) rotate(40deg)}}
+.mneck{width:120px;height:20px;margin:-6px auto 0;background:#e2468e;border-radius:6px;position:relative;z-index:0}
+.mbody{width:260px;height:150px;background:linear-gradient(#ff7cb6,#e94b92);border-radius:26px 26px 30px 30px;position:relative;box-shadow:0 8px 0 #b8326f}
+.mlabel{position:absolute;top:10px;left:0;right:0;text-align:center;color:#fff;font-weight:800;letter-spacing:1px;font-size:16px}
+.knob{position:absolute;left:34px;top:48px;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,#ffc93c);box-shadow:0 5px 0 #d99e00;cursor:pointer}
+.knob::after{content:'';position:absolute;left:50%;top:50%;width:56px;height:16px;background:#fff6d1;border-radius:9px;transform:translate(-50%,-50%);box-shadow:0 2px 0 #e9b93a}
+.knob.turn{animation:turn 1.2s ease-in-out}
+@keyframes turn{to{transform:rotate(720deg)}}
+.chute{position:absolute;right:30px;top:50px;width:86px;height:76px;border-radius:16px;background:#7a2752;box-shadow:inset 0 8px 0 rgba(0,0,0,.25);display:grid;place-items:center;overflow:hidden}
+.drop-ball{width:50px;height:50px;border-radius:50%;background:linear-gradient(var(--c) 50%,#fff 50%);border:3px solid #fff;animation:dropIn .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dropIn{from{transform:translateY(-70px)}}
+.mfeet{width:220px;height:16px;margin:0 auto;background:#b8326f;border-radius:0 0 14px 14px}
+.cap-panel{background:rgba(255,255,255,.93);border-radius:28px;padding:20px 24px;box-shadow:0 6px 0 rgba(200,60,130,.15);display:flex;flex-direction:column;gap:10px;align-items:center;min-width:290px;text-align:center}
+.cp-title{font-size:24px;font-weight:800}
+.cp-stars{display:flex;gap:6px}
+.slot{width:48px;height:48px;border-radius:14px;background:#f3ecfa;display:grid;place-items:center;font-size:30px;filter:grayscale(1);opacity:.35}
+.slot.on{background:#fff4c4;filter:none;opacity:1;box-shadow:0 3px 0 #f2d16b}
+.slot.pop{animation:popIn .5s}
+.cp-hint{font-size:14px;color:var(--muted);font-weight:700}
+.coins{font-size:34px;min-height:44px;letter-spacing:2px}
+.coins.pop{animation:popIn .6s}
+.no-coin{font-size:15px;color:var(--muted);letter-spacing:0}
+.spin-btn{font-size:28px;font-weight:800;color:#fff;padding:10px 34px;border-radius:22px;background:linear-gradient(#c4b3ff,#a593e8);box-shadow:0 6px 0 #8a76d6;line-height:1.1}
+.spin-btn.ready{background:linear-gradient(#8f74ff,#6b4cf0);box-shadow:0 6px 0 #4b2fc9;animation:pulse 1.2s ease-in-out infinite}
+.spin-btn small{display:block;font-size:14px;opacity:.9}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.cp-album{cursor:pointer;font-weight:700;color:var(--pri);font-size:16px}
+.reveal{position:absolute;inset:0;z-index:40;background:rgba(40,20,70,.55);display:grid;place-items:center;backdrop-filter:blur(3px);animation:fade .3s;overflow:hidden}
+.rays{position:absolute;left:50%;top:50%;width:900px;height:900px;border-radius:50%;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(255,226,120,0) 0 9deg,rgba(255,226,120,.35) 9deg 18deg);animation:rot 10s linear infinite}
+.r-c .rays{display:none}
+.r-s .rays{background:repeating-conic-gradient(rgba(255,140,220,0) 0 9deg,rgba(255,200,90,.5) 9deg 18deg)}
+.reveal-card{position:relative;background:#fff;border-radius:32px;padding:26px 40px 22px;text-align:center;min-width:300px;animation:popIn .5s cubic-bezier(.3,1.6,.5,1);box-shadow:0 10px 0 rgba(0,0,0,.12)}
+.r-r .reveal-card{box-shadow:0 0 0 6px #a8d8ff,0 10px 0 rgba(0,0,0,.12)}
+.r-s .reveal-card{box-shadow:0 0 0 6px #ffd84d,0 0 40px 10px #ff9de2,0 10px 0 rgba(0,0,0,.12)}
+.cap-half{position:absolute;left:50%;top:70px;width:130px;height:65px;z-index:2;pointer-events:none}
+.cap-half.top{background:var(--c);border-radius:65px 65px 0 0;animation:capTop .8s .1s ease-out forwards;transform:translate(-50%,-65px)}
+.cap-half.bot{background:#f2f2f2;border-radius:0 0 65px 65px;animation:capBot .8s .1s ease-out forwards;transform:translate(-50%,0)}
+@keyframes capTop{to{transform:translate(-170%,-170px) rotate(-40deg);opacity:0}}
+@keyframes capBot{to{transform:translate(70%,80px) rotate(40deg);opacity:0}}
+.rv-emoji{font-size:120px;line-height:1.1;animation:popIn .6s .35s both cubic-bezier(.3,1.6,.5,1)}
+.rv-word{font-size:44px;font-weight:800;line-height:1}
+.rv-cn{font-size:28px;color:var(--pink)}
+.rv-tag{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:99px;background:#fff4d6;font-weight:800;font-size:14px}
+.r-r .rv-tag{background:#e2f2ff}.r-s .rv-tag{background:linear-gradient(90deg,#ffe066,#ff9de2)}
+.rv-new{position:absolute;top:14px;right:-14px;background:var(--red);color:#fff;font-weight:800;padding:4px 14px;border-radius:12px;transform:rotate(12deg);animation:pulse 1s infinite}
+.rv-dup{position:absolute;top:16px;right:16px;font-weight:800;color:var(--muted);font-size:20px}
+.rv-btns{display:flex;gap:10px;justify-content:center;margin-top:16px}
+
+/* ---------- PANDA ---------- */
+.theme-panda{background:linear-gradient(#e9fbdc,#d4f3c2 60%,#b4e69c)}
+.mtn{position:absolute;bottom:10%;border-radius:50% 50% 0 0}
+.mtn.m1{left:-6%;width:52%;height:46%;background:#c6ebb0}
+.mtn.m2{right:-6%;width:56%;height:54%;background:#b7e3a0}
+.mtn.m3{left:28%;width:44%;height:34%;background:#d6f2c4}
+.ground{position:absolute;left:0;right:0;bottom:0;height:13%;background:linear-gradient(#8fd673,#6fc157)}
+.stalk{position:absolute;bottom:11%;width:36px;height:70%;transform:translateX(-50%);display:flex;flex-direction:column-reverse;gap:4px;z-index:2}
+.seg{flex:1;border-radius:9px;position:relative;background:linear-gradient(90deg,#48aa48,#93e27d 45%,#4cae4c);box-shadow:inset 0 -6px 0 #3a933a;transform-origin:bottom}
+.seg.empty{background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 2px rgba(76,160,76,.28)}
+.seg.top::after{content:'🌿';position:absolute;top:-30px;left:50%;transform:translateX(-30%) rotate(-10deg);font-size:30px}
+.seg.new{animation:grow .6s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes grow{from{transform:scaleY(0);opacity:0}}
+.flower{position:absolute;font-size:24px;z-index:3;animation:popIn .5s both}
+.panda-zone{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);text-align:center;z-index:4}
+.panda{font-size:clamp(110px,19vh,170px);line-height:1;cursor:pointer;display:inline-block;transform-origin:50% 100%;animation:petIdle 2.6s ease-in-out infinite}
+.panda.sleep{animation:sleepy 3s ease-in-out infinite}
+@keyframes sleepy{50%{transform:rotate(-6deg) scale(1.02,.96)}}
+.panda.munch{animation:munch .9s ease,petIdle 2.6s .9s ease-in-out infinite}
+@keyframes munch{20%,60%{transform:scale(1.12,.9)}40%,80%{transform:scale(.95,1.06)}}
+.panda.dance{animation:dance 1s ease-in-out infinite}
+@keyframes dance{25%{transform:rotate(-10deg) translateY(-10px)}75%{transform:rotate(10deg) translateY(-10px)}}
+.bubble{background:#fff;border-radius:22px;padding:8px 16px;font-weight:800;font-size:18px;line-height:1.15;box-shadow:0 4px 0 rgba(60,120,60,.15);position:relative;margin-bottom:10px;white-space:nowrap}
+.bubble::after{content:'';position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+.bubble .cn{color:#2f9a5f;font-size:16px;font-weight:400}
+.bamboo-fly{position:absolute;left:-60px;bottom:30%;font-size:50px;animation:bfly .8s ease-in forwards;pointer-events:none}
+@keyframes bfly{0%{transform:translate(-120px,40px) rotate(-30deg);opacity:0}30%{opacity:1}100%{transform:translate(90px,-10px) rotate(20deg) scale(.4);opacity:0}}
+.zzz{position:absolute;right:-30px;top:30px;font-size:34px;animation:zz 2s ease-in-out infinite}
+@keyframes zz{0%{transform:translate(0,0);opacity:0}30%{opacity:1}100%{transform:translate(20px,-40px);opacity:0}}
+
+/* ---------- RACE ---------- */
+.theme-race{background:linear-gradient(#bfe6ff,#e9f8ff 34%,#a6e690 34%,#86d36d)}
+.race-wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:16px 18px}
+.race-head{display:flex;justify-content:center}
+.score{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.92);border-radius:24px;padding:8px 18px;box-shadow:0 5px 0 rgba(0,0,0,.06)}
+.sc{display:flex;align-items:center;gap:8px;font-size:20px}
+.sc b{font-size:22px}
+.sc span{background:#fff4c7;border-radius:12px;padding:0 10px;font-weight:800}
+.t-emo{font-size:34px;background:none!important}
+.vs{font-weight:800;color:#fff;background:var(--pink);border-radius:12px;padding:2px 10px;font-size:18px}
+.track{position:relative;background:linear-gradient(#ef9566,#e07b4f);border-radius:24px;padding:10px 0;box-shadow:inset 0 6px 0 rgba(0,0,0,.08),0 6px 0 rgba(0,0,0,.08);border:6px solid #fff}
+.lane{position:relative;height:clamp(84px,15vh,120px)}
+.lane+.lane{border-top:4px dashed rgba(255,255,255,.75)}
+.lane-tag{position:absolute;left:10px;top:6px;color:#fff;font-weight:800;font-size:14px;opacity:.9;max-width:12%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tick{position:absolute;bottom:4px;transform:translateX(-50%);font-size:13px;font-weight:800;color:rgba(255,255,255,.75)}
+.finish{position:absolute;top:0;bottom:0;width:26px;background:repeating-conic-gradient(#2b2b2b 0 25%,#fff 0 50%) 0 0/26px 26px;opacity:.9}
+.finish::before{content:'🏁';position:absolute;top:-36px;left:-6px;font-size:32px}
+.racer{position:absolute;top:56%;transform:translate(-50%,-50%);transition:left 1s cubic-bezier(.4,1.3,.5,1);font-size:clamp(50px,9vh,66px);line-height:1;text-align:center;z-index:2}
+.face{display:inline-block}
+.face.flip{transform:scaleX(-1)}
+.r-av{position:absolute;left:50%;top:-24px;transform:translateX(-50%);z-index:2}
+.racer.go .face{animation:vroom .5s ease 2}
+@keyframes vroom{50%{translate:0 -10px}}
+.race-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+.race-btns .btn{font-size:17px}
+.tbtn{background:#fff7e6}
+.newrace.pulse{animation:pulse 1s infinite;background:var(--sun);border-color:var(--sun);box-shadow:0 4px 0 var(--sun-d)}
+.goal{font-weight:700;background:rgba(255,255,255,.85);padding:6px 10px;border-radius:14px;font-size:15px}
+.goal select{border-radius:10px;border:2px solid var(--line);padding:2px 6px}
+.race-result{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;font-size:42px;font-weight:800;background:#fff;border-radius:28px;padding:16px 32px;box-shadow:0 8px 0 rgba(0,0,0,.12);text-align:center;animation:popIn .6s 1s both cubic-bezier(.3,1.6,.5,1);white-space:nowrap}
+.race-result .cn{display:block;font-size:30px;color:var(--pink)}
+.race-result.t{font-size:30px}
+
+/* ---------- ALBUM ---------- */
+.theme-album{background:radial-gradient(#efe2c9 1.2px,transparent 1.5px) 0 0/20px 20px,#fffaf0;overflow:auto}
+.album{padding:18px 20px 30px}
+.album-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.album-prog{font-size:28px;font-weight:800;min-width:200px;text-align:right}
+.album-sec h4{margin:16px 0 8px;font-size:18px}
+.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:10px}
+.stk{position:relative;background:#fff;border-radius:18px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;border:3px solid #ffe2a8;box-shadow:0 4px 0 rgba(0,0,0,.05);transition:transform .15s}
+button.stk:hover{transform:translateY(-4px) rotate(-2deg)}
+.stk .se{font-size:44px;line-height:1.1}
+.stk b{font-size:16px}
+.stk small{font-size:14px;color:var(--muted)}
+.stk i{position:absolute;top:4px;right:6px;font-style:normal;font-weight:800;font-size:12px;background:var(--pri);color:#fff;border-radius:99px;padding:0 6px}
+.stk.r-r{border-color:#a8d8ff;background:linear-gradient(#fff,#eef8ff)}
+.stk.r-s{border-color:#ffd84d;background:linear-gradient(135deg,#fff7d6,#ffe8f6);box-shadow:0 0 14px rgba(255,170,220,.6)}
+.stk.locked{background:#f4eff9;border:3px dashed #ddd2ec;color:#c4b7d8}
+.stk.locked .se{font-weight:800}
+
+/* ---------- FAME ---------- */
+.theme-fame{background:radial-gradient(circle at 50% 0,#fff3c4,transparent 55%),linear-gradient(#f3ecff,#fff)}
+.theme-fame{overflow:auto}
+.fame{padding:16px 20px 30px;display:flex;flex-direction:column;align-items:center}
+.fame-title{font-size:32px;font-weight:800}
+.podium{display:flex;align-items:flex-end;gap:14px;margin:12px 0 18px}
+.pod{display:flex;flex-direction:column;align-items:center;cursor:pointer;width:150px;text-align:center}
+.pod b{font-size:20px;margin-top:6px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod small{font-weight:800;font-size:16px}
+.pod-av{position:relative;animation:petIdle 3s ease-in-out infinite}
+.medal{position:absolute;bottom:-8px;right:-8px;font-size:34px}
+.pod-block{width:100%;margin-top:8px;border-radius:18px 18px 0 0;display:grid;place-items:center;font-size:40px;font-weight:800;color:#fff}
+.p1 .pod-block{height:130px;background:linear-gradient(#ffd75e,#ffb627)}
+.p2 .pod-block{height:95px;background:linear-gradient(#d5dbe6,#aab4c6)}
+.p3 .pod-block{height:70px;background:linear-gradient(#f2b48a,#d98a5a)}
+.pod.me b{color:var(--pri)}
+.fame-list{width:min(560px,100%);display:flex;flex-direction:column;gap:6px}
+.fame-row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:6px 12px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.fame-row.me{outline:3px solid var(--pri)}
+.fame-row .rank{font-weight:800;width:28px;color:var(--muted)}
+.fame-row small{color:var(--muted)}
+.fr-stars{margin-left:auto;font-weight:800}
+
+/* ---------- overlays ---------- */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:300}
+.celebrate{position:fixed;inset:0;z-index:250;background:rgba(30,15,60,.5);display:none;place-items:center;backdrop-filter:blur(3px)}
+.celebrate.show{display:grid;animation:fade .3s}
+.cel-card{background:#fff;border-radius:36px;padding:28px 48px;text-align:center;animation:popIn .6s cubic-bezier(.3,1.6,.5,1);box-shadow:0 0 0 8px #ffe27a,0 14px 0 rgba(0,0,0,.15);max-width:90vw}
+.cel-emoji{font-size:130px;line-height:1.1;animation:petIdle 1.2s ease-in-out infinite}
+.cel-en{font-size:40px;font-weight:800;line-height:1.1}
+.cel-cn{font-size:32px;color:var(--pink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:18px;font-weight:700;z-index:400;transition:transform .35s cubic-bezier(.3,1.5,.5,1);max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;z-index:260;background:rgba(40,25,80,.45);display:none;place-items:center;padding:16px;backdrop-filter:blur(2px)}
+.modal.show{display:grid;animation:fade .2s}
+.modal-box{background:#fff;border-radius:30px;padding:22px 26px;width:min(560px,100%);max-height:92vh;overflow:auto;animation:popIn .35s cubic-bezier(.3,1.4,.5,1);box-shadow:0 10px 0 rgba(60,40,100,.15)}
+.modal-box.wide{width:min(860px,100%)}
+.modal-box h2{margin:0 0 10px;font-size:26px}
+.m-msg{font-size:17px;line-height:1.5}
+.modal-actions{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.modal-actions .sp{flex:1}
+.ed-grid{display:grid;grid-template-columns:230px 1fr;gap:22px}
+.ed-photo{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.ed-photo .av{box-shadow:0 0 0 5px #fff,0 0 0 9px var(--line)}
+.lbl{font-weight:800;font-size:15px;display:block;margin:10px 0 4px}
+.lbl:first-child{margin-top:0}
+.inp{width:100%;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#fcfaff;outline:none}
+.inp:focus{border-color:var(--pri)}
+.inp.err{border-color:var(--red);animation:wobble .4s}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pk{width:44px;height:44px;border-radius:14px;font-size:24px;background:#f7f2ff;border:3px solid transparent;display:grid;place-items:center}
+.pk.wide{width:auto;padding:0 10px;font-size:15px;font-weight:700;gap:4px;display:flex}
+.pk.sel{border-color:var(--pri);background:#efe8ff;transform:scale(1.06)}
+.pk.col{border-radius:50%;width:36px;height:36px}
+.pk.col.sel{box-shadow:0 0 0 3px #fff inset}
+.set-sec{border:2px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:12px}
+.set-sec h3{margin:0 0 8px;font-size:18px}
+.set-sec p{margin:4px 0 10px;color:var(--muted);font-size:14px}
+.set-sec .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.set-sec.danger{border-color:#ffd1d8;background:#fff8f9}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;padding:4px 0}
+.toggle input{width:22px;height:22px;accent-color:var(--pri)}
+.kbd{display:inline-block;background:#f3eefc;border-radius:8px;padding:0 8px;font-weight:800;border-bottom:3px solid #ddd2ec;margin:2px}
+
+/* ---------- focus mode & responsive ---------- */
+body.focus .app{grid-template-columns:1fr}
+body.focus .sidebar{display:none}
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{grid-template-columns:1fr;height:auto;min-height:100vh}
+  .sidebar{max-height:320px}
+  .stage{min-height:520px}
+  .brand small,.brand b{display:none}
+  .cur-chip{margin:0}
+  .chip-stats small{display:none}
+  .ed-grid{grid-template-columns:1fr}
+  .stage-steps{top:auto;bottom:10px;right:10px}
+  .cbtn.plus{padding:8px 24px}
+  .kbd-hint{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="logo">⭐</div><div><b>Star Buddies</b><small class="cn">星星伙伴 · English Rewards</small></div></div>
+    <div class="cur-chip" id="curChip"></div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnCloud" title="Cloud sync 云同步">☁️</button>
+      <button class="icon-btn" id="btnSound" title="Sound on/off 声音">🔊</button>
+      <button class="icon-btn" id="btnFocus" title="Focus mode — hide student list (F) 专注模式">🖥️</button>
+      <button class="icon-btn" id="btnSettings" title="Settings, save &amp; reset 设置">⚙️</button>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="side-head">
+      <h3>👧 My Students <span class="cn" style="font-size:14px;color:var(--muted)">我的学生</span> <span class="count" id="count">0</span></h3>
+      <input class="search" id="search" placeholder="🔍 Find a student 查找学生" autocomplete="off">
+      <div class="side-row">
+        <select id="sortSel" title="Sort 排序">
+          <option value="az">🔤 A → Z</option>
+          <option value="recent">🕒 Recent 最近</option>
+          <option value="stars">⭐ Most stars 最多星</option>
+        </select>
+        <button class="btn primary small" id="btnAdd">＋ New 新学生</button>
+      </div>
+    </div>
+    <div class="student-list" id="studentList"></div>
+    <div class="side-foot">
+      <div class="row">
+        <button class="btn small" id="btnExport" title="Download all data as a JSON file">💾 Save file<br><span class="cn">保存文件</span></button>
+        <button class="btn small" id="btnImport" title="Open a JSON backup file">📂 Open file<br><span class="cn">打开文件</span></button>
+      </div>
+      <div class="save-state" id="saveState">Auto-save on 自动保存</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <nav class="tabs" id="tabs"></nav>
+    <section class="stage" id="stage"></section>
+    <div class="controls" id="controls"></div>
+  </main>
+</div>
+
+<div class="celebrate" id="celebrate"></div>
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="confetti"></canvas>
+<input type="file" id="fileImport" accept=".json,application/json" hidden>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+/* Firebase web config (safe to publish: access is controlled by Firestore rules) */
+window.FIREBASE_CONFIG = {apiKey:"AIzaSyBsea2lY8R_3qSR6bRpWmw1J23gkvtjVtg", authDomain:"star-buddies-a0ad9.firebaseapp.com", projectId:"star-buddies-a0ad9", storageBucket:"star-buddies-a0ad9.firebasestorage.app", messagingSenderId:"602033547935", appId:"1:602033547935:web:e2aeea656901431037d0aa"};
+</script>
+<script>
+(() => {
+'use strict';
+/* ================= helpers ================= */
+const KEY = 'starBuddies.v1';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const lapOf = (p, size) => { if (p <= 0) return {lap:0, cur:0}; const l = Math.floor((p - 1) / size); return {lap:l, cur:p - l*size}; };
+const seeded = n => { let x = n; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; }; };
+
+/* ================= content ================= */
+const PETS = {
+  dragon:{e:'🐉',en:'Dragon',cn:'龙',egg:['#c8f7c5','#4fc77f']},
+  unicorn:{e:'🦄',en:'Unicorn',cn:'独角兽',egg:['#ffe0f4','#ff8fd1']},
+  cat:{e:'🐱',en:'Kitty',cn:'小猫',egg:['#ffe9c2','#ffae42']},
+  dog:{e:'🐶',en:'Puppy',cn:'小狗',egg:['#f3e3d3','#b9875a']},
+  bunny:{e:'🐰',en:'Bunny',cn:'兔子',egg:['#f4ecff','#b79cff']},
+  penguin:{e:'🐧',en:'Penguin',cn:'企鹅',egg:['#dff3ff','#5aaee8']},
+  fox:{e:'🦊',en:'Fox',cn:'狐狸',egg:['#ffe5d6','#ff7a3d']},
+  dino:{e:'🦖',en:'Dino',cn:'恐龙',egg:['#e6ffd6','#7bc043']},
+};
+const PET_STAGES = [
+  {at:0, en:'Mystery Egg', cn:'神秘蛋'},
+  {at:5, en:'Baby', cn:'宝宝', size:95},
+  {at:12, en:'Little One', cn:'小可爱', size:130, acc:'🎀'},
+  {at:20, en:'Big Buddy', cn:'大伙伴', size:160, acc:'🌟'},
+  {at:30, en:'Super Star', cn:'超级明星', size:185, acc:'👑'},
+];
+const CRACKS = ['M85 34 l-9 15 l11 9 l-7 13 l6 8','M30 105 l15 -5 l7 11 l13 -7 l9 9','M140 78 l-11 13 l9 9 l-13 11 l7 13','M48 160 l13 -9 l11 9 l13 -11 l11 7 l13 -9 l12 6'];
+const FOODS = ['🍎','🍓','🍪','🥕','🍌','🧁','🍇','🍉'];
+const PLANETS = [
+  {en:'Earth',cn:'地球',c:['#8fe0ff','#2b7de9'],r:42,emo:'🌍'},
+  {en:'Moon',cn:'月球',c:['#fffbe6','#bdb69a'],r:30,emo:'🌙',crater:true},
+  {en:'Mars',cn:'火星',c:['#ffb995','#e2553a'],r:36,emo:'🔴'},
+  {en:'Jupiter',cn:'木星',c:['#ffe6c2','#cf8547'],r:50,emo:'🟠',bands:true},
+  {en:'Saturn',cn:'土星',c:['#fff4c2','#dcae45'],r:38,emo:'🪐',ring:true},
+  {en:'Neptune',cn:'海王星',c:['#a8dcff','#3a57d9'],r:38,emo:'🔵'},
+  {en:'Galaxy',cn:'银河',c:['#fff7a8','#ff8fd8'],r:46,emo:'🌌',star:true},
+];
+const PP = [[90,425],[230,215],[370,395],[510,185],[650,385],[790,200],[920,355]];
+const STICKERS = [
+  ['🍎','apple','苹果','c'],['🍌','banana','香蕉','c'],['🍓','strawberry','草莓','c'],['🍉','watermelon','西瓜','c'],
+  ['🐱','cat','猫','c'],['🐶','dog','狗','c'],['🐟','fish','鱼','c'],['🐦','bird','鸟','c'],['🐰','rabbit','兔子','c'],
+  ['🦆','duck','鸭子','c'],['🐸','frog','青蛙','c'],['🐷','pig','猪','c'],['☀️','sun','太阳','c'],['🌙','moon','月亮','c'],
+  ['⭐','star','星星','c'],['🌸','flower','花','c'],['🌳','tree','树','c'],['⚽','ball','球','c'],['📚','book','书','c'],
+  ['✏️','pencil','铅笔','c'],['🚗','car','汽车','c'],['🚌','bus','公共汽车','c'],['🏠','house','房子','c'],['🎂','cake','蛋糕','c'],
+  ['🍦','ice cream','冰淇淋','c'],['🍪','cookie','饼干','c'],
+  ['🌈','rainbow','彩虹','r'],['🚀','rocket','火箭','r'],['🤖','robot','机器人','r'],['🦁','lion','狮子','r'],['🐯','tiger','老虎','r'],
+  ['🐘','elephant','大象','r'],['🦒','giraffe','长颈鹿','r'],['🐙','octopus','章鱼','r'],['🐬','dolphin','海豚','r'],['🦋','butterfly','蝴蝶','r'],
+  ['🎸','guitar','吉他','r'],['🚂','train','火车','r'],['🦈','shark','鲨鱼','r'],['🐨','koala','考拉','r'],
+  ['🦄','unicorn','独角兽','s'],['🐉','dragon','龙','s'],['🐼','panda','熊猫','s'],['👑','crown','皇冠','s'],
+  ['💎','diamond','钻石','s'],['🏆','trophy','奖杯','s'],['🏰','castle','城堡','s'],['🛸','UFO','飞碟','s'],
+];
+const RARITY = {c:{en:'Common',cn:'普通'},r:{en:'Rare',cn:'稀有'},s:{en:'Super Rare',cn:'超级稀有'}};
+const RCOL = {c:'#ffb3c7',r:'#7cc4ff',s:'#ffd84d'};
+const BALLS = [[4,160,'#ff8fb8'],[56,166,'#7cc4ff'],[108,164,'#ffd84d'],[160,158,'#8be0a4'],[28,116,'#c4a7ff'],[82,114,'#ffb36b'],[134,118,'#ff8a8a'],[178,108,'#7ce0d6'],[54,70,'#ffd84d'],[108,66,'#ff8fb8'],[152,72,'#7cc4ff']];
+const PRAISE = [['Great job!','太棒了！'],['Super!','超级棒！'],['Excellent!','优秀！'],['Wow!','哇！'],['Amazing!','了不起！'],['Well done!','做得好！'],['Fantastic!','好极了！'],["You're a star!",'你是小明星！'],['Awesome!','真厉害！'],['Perfect!','完美！'],['Brilliant!','好聪明！'],['Good thinking!','想得真好！'],['Nice English!','英语真棒！']];
+const AVATARS = ['🐼','🐯','🐰','🦊','🐨','🐸','🐵','🦁','🐶','🐱','🐧','🐻','🦄','🐲','🐥','🐳'];
+const COLORS = ['#ffb3c7','#ffd59e','#b8f2c9','#a8d8ff','#d7c4ff','#ffe58f','#ffc4a8','#9ee7e3'];
+const RACERS = [['🏎️',1],['🚗',1],['🐎',1],['🦖',1],['🛵',1],['🐆',1],['🚲',1],['🚒',1]];
+const TEACHER_RACERS = [['🐢',1],['🤖',0],['🐌',1],['🐻',0],['🦉',0]];
+const TABS = [
+  {id:'pet',icon:'🥚',en:'Pet Egg',cn:'宠物蛋'},
+  {id:'rocket',icon:'🚀',en:'Rocket Trip',cn:'火箭之旅'},
+  {id:'capsule',icon:'🎰',en:'Lucky Capsule',cn:'幸运扭蛋'},
+  {id:'panda',icon:'🐼',en:'Panda Forest',cn:'熊猫竹林'},
+  {id:'race',icon:'🏁',en:'Star Race',cn:'星星赛跑'},
+  {id:'album',icon:'📒',en:'Sticker Album',cn:'贴纸册'},
+  {id:'fame',icon:'🏆',en:'Hall of Fame',cn:'光荣榜'},
+];
+
+/* ================= state ================= */
+function newStudent(p = {}) {
+  return {id:uid(),name:'',cn:'',photo:'',avatar:pick(AVATARS),color:pick(COLORS),petType:pick(Object.keys(PETS)),petName:'',racer:'🏎️',notes:'',
+    total:0,todayN:0,todayDate:'',pet:0,rocket:0,panda:0,capsule:{stars:0,tokens:0,stickers:{}},
+    race:{me:0,teacher:0,wins:0,losses:0,done:false,winner:''},created:Date.now(),seen:0,...p};
+}
+function normStudent(s) {
+  s = s || {};
+  const o = Object.assign(newStudent(), s);
+  o.capsule = Object.assign({stars:0,tokens:0,stickers:{}}, s.capsule || {});
+  if (typeof o.capsule.stickers !== 'object' || !o.capsule.stickers) o.capsule.stickers = {};
+  o.race = Object.assign({me:0,teacher:0,wins:0,losses:0,done:false,winner:''}, s.race || {});
+  ['total','pet','rocket','panda','todayN'].forEach(k => o[k] = Math.max(0, +o[k] || 0));
+  o.name = String(o.name || 'Student');
+  if (!PETS[o.petType]) o.petType = 'dragon';
+  return o;
+}
+function defaultState() {
+  return {v:1,settings:{sound:true,voice:true,teacherRacer:'🐢',teacherName:'Teacher',raceGoal:10,sort:'az'},students:[],currentId:null,tab:'pet',focus:false};
+}
+function normState(o) {
+  const d = defaultState();
+  const st = Object.assign(d, o || {});
+  st.settings = Object.assign(defaultState().settings, (o && o.settings) || {});
+  st.students = Array.isArray(st.students) ? st.students.map(normStudent) : [];
+  if (!TABS.find(t => t.id === st.tab)) st.tab = 'pet';
+  return st;
+}
+function load() { try { const t = localStorage.getItem(KEY); if (t) return normState(JSON.parse(t)); } catch (e) {} return null; }
+let state = load() || defaultState();
+const cur = () => state.students.find(s => s.id === state.currentId) || null;
+
+function save() {
+  cloud.push();
+  const el = $('#saveState');
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    const t = new Date();
+    el.textContent = `✓ Saved 已保存 · ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+    el.classList.remove('bad');
+  } catch (e) {
+    el.textContent = '⚠️ Not saved in browser — use 💾 Save file';
+    el.classList.add('bad');
+  }
+}
+function addTotal(s, d) {
+  if (s.todayDate !== todayStr()) { s.todayDate = todayStr(); s.todayN = 0; }
+  s.total = Math.max(0, s.total + d);
+  s.todayN = Math.max(0, s.todayN + d);
+}
+
+/* ================= cloud sync (Firebase) =================
+   users/{uid}/students/{studentId}  one document per student (photo included)
+   users/{uid}/meta/app              settings and current student             */
+const cloud = (() => {
+  let db, auth, user = null, ready = false, timer, sent = {};
+  const on = !!(window.FIREBASE_CONFIG && window.firebase);
+  const show = s => { const b = $('#btnCloud'); if (b) b.textContent = {off:'☁️', wait:'⏳', ok:'✅', bad:'⚠️'}[s]; };
+  const root = () => db.collection('users').doc(user.uid);
+  const meta = () => ({settings:state.settings, currentId:state.currentId});
+  async function flush() {
+    if (!ready || !user) return;
+    const batch = db.batch(), next = {};
+    let n = 0;
+    state.students.forEach(s => { const j = JSON.stringify(s); next[s.id] = j; if (sent[s.id] !== j) { batch.set(root().collection('students').doc(s.id), JSON.parse(j)); n++; } });
+    Object.keys(sent).forEach(id => { if (id !== '_meta' && !next[id]) { batch.delete(root().collection('students').doc(id)); n++; } });
+    next._meta = JSON.stringify(meta());
+    if (sent._meta !== next._meta) { batch.set(root().collection('meta').doc('app'), JSON.parse(next._meta)); n++; }
+    if (!n) return;
+    sent = next; show('wait');
+    try { await batch.commit(); show('ok'); }
+    catch (e) { sent = {}; show('bad'); toast('⚠️ Cloud save failed · ' + esc(e.code || e.message)); }
+  }
+  async function pull() {
+    show('wait');
+    try {
+      const [snap, m] = await Promise.all([root().collection('students').get(), root().collection('meta').doc('app').get().catch(() => null)]);
+      /* offline with an empty cache is NOT an empty account: never upload over it */
+      if (snap.empty && snap.metadata.fromCache) { show('bad'); toast('⚠️ Offline: connect to the internet, then reload'); return; }
+      sent = {};
+      if (!snap.empty) {
+        try { localStorage.setItem(KEY + '.beforeSync', JSON.stringify(state)); } catch (e) {}
+        const md = m && m.exists ? m.data() : {};
+        state = normState({...state, students:snap.docs.map(d => d.data()), settings:md.settings || state.settings, currentId:md.currentId || state.currentId});
+        state.students.forEach(s => sent[s.id] = JSON.stringify(s));
+        if (!cur()) state.currentId = state.students[0].id;
+      }
+      ready = true; show('ok'); save(); renderAll();
+    } catch (e) { show('bad'); toast('⚠️ Cloud: ' + esc(e.code || e.message)); }
+  }
+  return {
+    start() {
+      if (!on) return;
+      firebase.initializeApp(window.FIREBASE_CONFIG);
+      auth = firebase.auth(); db = firebase.firestore();
+      db.enablePersistence().catch(() => {});
+      auth.onAuthStateChanged(u => { user = u; ready = false; sent = {}; if (u) pull(); else { show('off'); this.open(); } });
+    },
+    push() { clearTimeout(timer); timer = setTimeout(flush, 800); },
+    open() {
+      if (!on) { toast('☁️ Firebase is not set up yet'); return; }
+      if (user) {
+        openModal(`<h2>☁️ Cloud 云同步</h2><div class="m-msg">Signed in as <b>${esc(user.email)}</b></div><div class="modal-actions"><span class="sp"></span><button class="btn" data-c="out">Sign out</button><button class="btn primary" data-c="close">Done</button></div>`);
+        modalHandler = e => { const b = e.target.closest('[data-c]'); if (!b) return; closeModal(); if (b.dataset.c === 'out') auth.signOut(); };
+        return;
+      }
+      openModal(`<h2>☁️ Teacher sign in 老师登录</h2><label class="lbl" for="clEmail">Email</label><input class="inp" id="clEmail" type="email" autocomplete="username"><label class="lbl" for="clPass">Password</label><input class="inp" id="clPass" type="password" autocomplete="current-password"><div class="modal-actions"><span class="sp"></span><button class="btn" data-c="close">Later</button><button class="btn primary" data-c="in">Sign in</button></div>`);
+      const go = () => auth.signInWithEmailAndPassword($('#clEmail').value.trim(), $('#clPass').value).then(() => closeModal()).catch(e => toast('⚠️ ' + esc(e.code || e.message)));
+      $('#clPass').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+      modalHandler = e => { const b = e.target.closest('[data-c]'); if (!b) return; if (b.dataset.c === 'in') go(); else closeModal(); };
+    }
+  };
+})();
+$('#btnCloud').addEventListener('click', () => cloud.open());
+
+/* ================= sound & voice ================= */
+const sfx = (() => {
+  let ac;
+  const ctx = () => {
+    if (!state.settings.sound) return null;
+    if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  };
+  function tone(f, t0, dur, type = 'sine', vol = .18, f2) {
+    const a = ctx(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .05);
+  }
+  function noise(dur, vol, f1, f2) {
+    const a = ctx(); if (!a) return;
+    const len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+    src.buffer = buf; bp.type = 'bandpass'; bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(f1, t); bp.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .3); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.connect(bp).connect(g).connect(a.destination); src.start(t);
+  }
+  return {
+    ding(){ tone(1046,0,.16,'triangle',.2); tone(1568,.08,.32,'triangle',.17); },
+    coin(){ tone(988,0,.09,'square',.07); tone(1319,.09,.4,'square',.07); },
+    pop(){ tone(520,0,.1,'sine',.22,1100); },
+    down(){ tone(520,0,.2,'triangle',.14,300); },
+    soft(){ tone(659,0,.22,'sine',.15); tone(523,.2,.4,'sine',.15); },
+    whoosh(){ noise(1,.18,300,2600); },
+    roll(){ for (let i = 0; i < 14; i++) tone(320 + i*45, i*.085, .05, 'square', .045); },
+    sparkle(){ [1568,1760,2093,2637,3136].forEach((f,i) => tone(f, i*.07, .25, 'sine', .09)); },
+    fanfare(){ [523,659,784].forEach((f,i) => tone(f, i*.12, .2, 'triangle', .17)); tone(1046,.38,.7,'triangle',.2); tone(1318,.38,.7,'sine',.1); tone(784,.38,.7,'sine',.08); },
+  };
+})();
+function say(text) {
+  if (!state.settings.voice || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = .85; u.pitch = 1.15;
+    const v = speechSynthesis.getVoices().find(v => /^en[-_]US/i.test(v.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ================= confetti ================= */
+const cv = $('#confetti'), cx = cv.getContext('2d');
+let parts = [], running = false;
+const CCOL = ['#ff6fae','#ffc93c','#7b5cff','#2fcf9c','#56b8ff','#ff8a5c','#fff27a'];
+function sizeCanvas() { const r = devicePixelRatio || 1; cv.width = innerWidth * r; cv.height = innerHeight * r; cx.setTransform(r,0,0,r,0,0); }
+addEventListener('resize', sizeCanvas); sizeCanvas();
+function mk(x, y, vx, vy, g) { return {x,y,vx,vy,g,w:6+Math.random()*7,h:8+Math.random()*8,c:pick(CCOL),a:Math.random()*6,va:(Math.random()-.5)*.35,round:Math.random()<.3,t:0}; }
+function confetti(x, y, n = 60) { for (let i = 0; i < n; i++) { const a = Math.random()*Math.PI*2, sp = 3 + Math.random()*9; parts.push(mk(x, y, Math.cos(a)*sp, Math.sin(a)*sp - 5, .3)); } run(); }
+function rain(n = 150) { for (let i = 0; i < n; i++) parts.push(mk(Math.random()*innerWidth, -20 - Math.random()*innerHeight*.6, (Math.random()-.5)*2, 2 + Math.random()*3, .06)); run(); }
+function run() { if (running) return; running = true; requestAnimationFrame(loop); }
+function loop() {
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter(p => p.y < innerHeight + 40 && p.t < 420);
+  for (const p of parts) {
+    p.t++; p.vy += p.g; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c;
+    if (p.round) { cx.beginPath(); cx.arc(0, 0, p.w/2, 0, 7); cx.fill(); } else cx.fillRect(-p.w/2, -p.h/2, p.w, p.h * Math.abs(Math.cos(p.t/8)) + 2);
+    cx.restore();
+  }
+  if (parts.length) requestAnimationFrame(loop); else { running = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+
+/* ================= ui helpers ================= */
+let toastT;
+function toast(msg) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+function floatText(el, txt) {
+  const r = el.getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'float-txt'; f.textContent = txt; f.style.left = (r.left + r.width/2) + 'px'; f.style.top = (r.top - 10) + 'px';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1000);
+}
+function praise() {
+  const p = pick(PRAISE), el = document.createElement('div');
+  el.className = 'praise'; el.innerHTML = `${p[0]}<span class="cn">${p[1]}</span>`;
+  $('#stage').appendChild(el); setTimeout(() => el.remove(), 1500);
+}
+let celT;
+function celebrate(b) {
+  const o = $('#celebrate');
+  o.innerHTML = `<div class="cel-card"><div class="cel-emoji">${b.emoji}</div><div class="cel-en">${esc(b.en)}</div><div class="cel-cn cn">${esc(b.cn)}</div></div>`;
+  o.classList.add('show'); sfx.fanfare(); rain(170); say(b.say || b.en);
+  clearTimeout(celT); celT = setTimeout(() => o.classList.remove('show'), 3200);
+}
+$('#celebrate').addEventListener('click', () => $('#celebrate').classList.remove('show'));
+function avatarHTML(s, size = 44) {
+  const st = `width:${size}px;height:${size}px;font-size:${Math.round(size*.6)}px;background:${esc(s.color)}`;
+  return s.photo ? `<span class="av" style="${st}"><img src="${esc(s.photo)}" alt=""></span>` : `<span class="av" style="${st}">${esc(s.avatar)}</span>`;
+}
+
+/* modal */
+let modalHandler = null, modalClose = null;
+function openModal(html, cls = '') {
+  const box = $('#modalBox'); box.className = 'modal-box ' + cls; box.innerHTML = html;
+  $('#modal').classList.add('show'); modalHandler = null; modalClose = null;
+}
+function closeModal(cancelled) { $('#modal').classList.remove('show'); const c = modalClose; modalClose = null; modalHandler = null; if (cancelled && c) c(); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') return closeModal(true); if (modalHandler) modalHandler(e); });
+function confirmBox({title, msg, ok = 'OK', danger = false, cancel = 'Cancel 取消', extra = ''}) {
+  return new Promise(res => {
+    openModal(`<h2>${title}</h2><div class="m-msg">${msg}</div><div class="modal-actions">${extra}<span class="sp"></span><button class="btn" data-r="0">${cancel}</button>${ok ? `<button class="btn ${danger ? 'danger' : 'primary'}" data-r="1">${ok}</button>` : ''}</div>`);
+    modalClose = () => res('0');
+    modalHandler = e => { const b = e.target.closest('[data-r]'); if (b) { modalClose = null; closeModal(); res(b.dataset.r); } };
+  });
+}
+
+/* ================= games ================= */
+const petStage = p => { let i = 0; PET_STAGES.forEach((st, k) => { if (p >= st.at) i = k; }); return i; };
+function rocketPos(c) {
+  let seg = Math.min(5, Math.floor(c / 5)), t = (c - seg*5) / 5;
+  if (c >= 30) { seg = 5; t = 1; }
+  const a = PP[seg], b = PP[seg+1];
+  return {x:a[0] + (b[0]-a[0])*t, y:a[1] + (b[1]-a[1])*t, ang:Math.atan2(b[1]-a[1], b[0]-a[0]) * 180/Math.PI, seg};
+}
+const donePts = c => { const p = rocketPos(c); return PP.slice(0, p.seg+1).map(q => q.join(',')).concat([p.x + ',' + p.y]).join(' '); };
+
+const GAMES = {
+/* ---------- 1. PET EGG ---------- */
+pet: {
+  render(s, anim) {
+    const p = s.pet, si = petStage(p), st = PET_STAGES[si], P = PETS[s.petType], nm = esc(s.petName || P.en), next = PET_STAGES[si+1];
+    const happy = anim && anim.delta > 0;
+    let prog, hint;
+    if (next) {
+      prog = (p - st.at) / (next.at - st.at); const left = next.at - p;
+      hint = si === 0 ? `${left} more ⭐ to hatch! <span class="cn">再${left}颗星就孵化！</span>` : `${left} more ⭐ to grow! <span class="cn">再${left}颗星就长大！</span>`;
+    } else {
+      const lv = Math.floor((p - 30) / 10) + 1, into = (p - 30) % 10; prog = into / 10;
+      hint = `Super Level ${lv} ✨ · ${10 - into} ⭐ to level ${lv+1} <span class="cn">超级${lv}级</span>`;
+    }
+    const tre = PET_STAGES.slice(1, si+1).map(x => x.acc).filter(Boolean);
+    let main;
+    if (si === 0) {
+      main = `<div class="nest"></div><div class="egg ${happy ? 'wobble' : ''}" style="--e1:${P.egg[0]};--e2:${P.egg[1]}" data-act="petTap"><svg class="cracks" viewBox="0 0 170 215">${CRACKS.map((d,i) => `<path d="${d}" class="${p > i ? 'show' : ''}"/>`).join('')}</svg></div>`;
+    } else {
+      main = `${si >= 4 ? '<div class="rainbow"></div>' : ''}<div class="pet-wrap ${happy ? 'happy' : ''}" style="--size:${st.size}px" data-act="petTap"><div class="pet">${P.e}</div>${si >= 4 ? '<div class="crown">👑</div>' : ''}${si >= 2 ? '<div class="sparks">✨</div>' : ''}</div><div class="pet-shadow" style="--size:${st.size}px"></div>`;
+    }
+    const steps = PET_STAGES.map((x, i) => `<div class="pst ${i <= si ? 'on' : ''} ${i === si ? 'now' : ''}"><span style="font-size:${i === 0 ? 30 : 18 + i*6}px">${i === 0 ? '🥚' : P.e}</span><small>${x.at}⭐</small></div>`).join('');
+    return `<div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="hill h1"></div><div class="hill h2"></div><div class="hill h3"></div>
+      <div class="info-card"><div class="ic-title">${si === 0 ? '🥚' : P.e} ${nm} <span style="font-size:16px;color:var(--muted)">🍎 ${p}</span></div>
+        <div class="ic-sub">${st.en} · <span class="cn">${st.cn}</span></div>
+        <div class="bar"><i style="width:${Math.round(prog*100)}%"></i></div><div class="ic-hint">${hint}</div>
+        ${tre.length ? `<div class="ic-tre">Treasures 宝物: ${tre.join(' ')}</div>` : ''}</div>
+      <div class="stage-steps">${steps}</div>
+      <div class="pet-center">${main}${happy ? `<div class="feed">${si === 0 ? '💖' : pick(FOODS)}</div>` : ''}</div>`;
+  },
+  award(s, d) {
+    const b = s.pet; s.pet = Math.max(0, b + d); const ap = s.pet - b; if (!ap) return {ok:false};
+    const P = PETS[s.petType], nm = s.petName || P.en, sb = petStage(b), sa = petStage(s.pet);
+    let big = null;
+    if (sa > sb) big = sa === 1 ? {emoji:P.e, en:`${nm} hatched! Hello!`, cn:'宠物孵化啦！你好！'} : {emoji:P.e, en:`${nm} grew up! ${PET_STAGES[sa].en}!`, cn:`长大啦！${PET_STAGES[sa].cn}！`};
+    else if (ap > 0 && b >= 30 && Math.floor((s.pet-30)/10) > Math.floor((b-30)/10)) big = {emoji:'🌟', en:`Super Level ${Math.floor((s.pet-30)/10)+1}!`, cn:'超级升级！'};
+    return {ok:true, applied:ap, big, delay:650};
+  }
+},
+/* ---------- 2. ROCKET ---------- */
+rocket: {
+  render(s, anim) {
+    const {lap, cur} = lapOf(s.rocket, 30);
+    let from = cur;
+    if (anim && anim.delta) { const pv = lapOf(Math.max(0, s.rocket - anim.delta), 30); from = pv.lap === lap ? pv.cur : (anim.delta > 0 ? 0 : cur); }
+    const pos = rocketPos(from), reached = Math.floor(cur / 5), nextP = reached < 6 ? PLANETS[reached+1] : null, toGo = nextP ? (reached+1)*5 - cur : 0;
+    const rnd = seeded(7);
+    let stars = '';
+    for (let i = 0; i < 95; i++) stars += `<circle class="tw" cx="${(rnd()*1000).toFixed(1)}" cy="${(rnd()*540).toFixed(1)}" r="${(rnd()*1.8+.4).toFixed(1)}" fill="#fff" style="animation-delay:${(rnd()*3).toFixed(2)}s"/>`;
+    const defs = PLANETS.map((p, i) => `<radialGradient id="pg${i}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${p.c[0]}"/><stop offset="1" stop-color="${p.c[1]}"/></radialGradient>`).join('');
+    const planets = PLANETS.map((p, i) => {
+      const [x, y] = PP[i], r = p.r, done = i <= reached;
+      return `<g transform="translate(${x},${y})">
+        ${i === reached + 1 ? `<circle class="halo" r="${r + 12}"/>` : ''}
+        ${p.ring ? `<ellipse rx="${r*1.75}" ry="${r*.42}" fill="none" stroke="#f4d77c" stroke-width="7" transform="rotate(-16)" opacity=".85"/>` : ''}
+        <circle r="${r}" fill="url(#pg${i})"/>
+        ${i === 0 ? `<ellipse cx="-12" cy="-10" rx="15" ry="10" fill="#57c97f"/><ellipse cx="14" cy="12" rx="11" ry="8" fill="#57c97f"/>` : ''}
+        ${p.crater ? `<circle cx="-9" cy="-6" r="6" fill="#d8d2b6"/><circle cx="10" cy="8" r="4" fill="#d8d2b6"/><circle cx="4" cy="-12" r="3" fill="#d8d2b6"/>` : ''}
+        ${p.bands ? `<path d="M${-r*.92} -10 Q0 -18 ${r*.92} -10" stroke="#b86a32" stroke-width="6" fill="none" opacity=".5"/><path d="M${-r*.96} 10 Q0 3 ${r*.96} 10" stroke="#b86a32" stroke-width="5" fill="none" opacity=".45"/><ellipse cx="14" cy="16" rx="8" ry="5" fill="#c4572e" opacity=".7"/>` : ''}
+        ${p.ring ? `<path d="M${-r*1.75} 0 A${r*1.75} ${r*.42} 0 0 0 ${r*1.75} 0" fill="none" stroke="#f4d77c" stroke-width="7" transform="rotate(-16)"/>` : ''}
+        ${p.star ? `<text text-anchor="middle" dominant-baseline="central" font-size="44">🌟</text>` : ''}
+        <text y="${r + 27}" class="pl-en" text-anchor="middle">${p.en}</text>
+        <text y="${r + 50}" class="pl-cn" text-anchor="middle">${p.cn}</text>
+        ${done && i > 0 ? `<text y="${-r - 10}" x="6" text-anchor="middle" font-size="28">🚩</text>` : ''}
+      </g>`;
+    }).join('');
+    const hint = nextP ? `Next stop: ${nextP.en} <span class="cn">${nextP.cn}</span> · ${toGo} ⭐ to go` : `You reached the Galaxy! 🌟 Next ⭐ starts trip #${lap + 2}`;
+    return `<div class="shoot"></div>
+      <svg class="space-svg" viewBox="0 0 1000 540" preserveAspectRatio="xMidYMid meet"><defs>${defs}</defs>${stars}
+        <polyline points="${PP.map(q => q.join(',')).join(' ')}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round"/>
+        <polyline id="donePath" points="${donePts(from)}" fill="none" stroke="#ffd75e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+        ${planets}
+        <g id="rocketG" class="rocket-g" style="transform:translate(${pos.x}px,${pos.y}px)"><g id="rocketR" class="rocket-r" style="transform:rotate(${pos.ang + 45}deg)">
+          <circle r="36" fill="rgba(255,220,120,.16)"/><text text-anchor="middle" dominant-baseline="central" font-size="60">🚀</text></g></g>
+      </svg>
+      <div class="space-hud"><div class="ic-title">🚀 Captain ${esc(s.name)} · Trip #${lap + 1}</div><div class="ic-sub" style="color:#cfc3ff">太空之旅 · ⭐ ${cur} / 30</div>
+        <div class="bar"><i style="width:${cur/30*100}%"></i></div><div class="ic-hint">${hint}</div></div>`;
+  },
+  after(stage, s, anim) {
+    if (!anim || !anim.delta) return;
+    const {cur} = lapOf(s.rocket, 30), pos = rocketPos(cur);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const g = $('#rocketG', stage), r = $('#rocketR', stage); if (!g) return;
+      g.style.transform = `translate(${pos.x}px,${pos.y}px)`; r.style.transform = `rotate(${pos.ang + 45}deg)`;
+      setTimeout(() => { const d = $('#donePath', stage); if (d) d.setAttribute('points', donePts(cur)); }, 1100);
+    }));
+  },
+  award(s, d) {
+    const b = s.rocket; s.rocket = Math.max(0, b + d); const ap = s.rocket - b; if (!ap) return {ok:false};
+    let big = null; const mb = Math.floor(b/5), ma = Math.floor(s.rocket/5);
+    if (ap > 0 && ma > mb) {
+      const idx = ((ma - 1) % 6) + 1, P = PLANETS[idx];
+      big = idx === 6 ? {emoji:'🌌', en:'You reached the Galaxy! What a trip!', cn:'你到达了银河！'} : {emoji:P.emo, en:`We landed on ${P.en === 'Moon' ? 'the Moon' : P.en}!`, cn:`到达${P.cn}啦！`};
+    }
+    return {ok:true, applied:ap, big, delay:1250};
+  }
+},
+/* ---------- 3. LUCKY CAPSULE ---------- */
+capsule: {
+  render(s, anim) {
+    const c = s.capsule, got = Object.keys(c.stickers).length;
+    const balls = BALLS.map((b, i) => `<div class="ball" style="left:${b[0]}px;top:${b[1]}px;--c:${b[2]};--d:${(i%4)*.05}s"></div>`).join('');
+    const pop = anim && anim.delta > 0;
+    return `<div class="cap-wrap">
+      <div class="machine"><div class="globe" id="globe">${balls}</div><div class="mneck"></div>
+        <div class="mbody"><div class="mlabel">✨ LUCKY 幸运扭蛋 ✨</div><div class="knob" id="knob" data-act="spin" title="Spin"></div><div class="chute" id="chute"></div></div><div class="mfeet"></div></div>
+      <div class="cap-panel">
+        <div class="cp-title">🎰 Lucky Capsule <span class="cn">幸运扭蛋</span></div>
+        <div class="cp-stars">${[0,1,2,3,4].map(i => `<span class="slot ${i < c.stars ? 'on' : ''} ${pop && i === c.stars - 1 ? 'pop' : ''}">⭐</span>`).join('')}</div>
+        <div class="cp-hint">5 ⭐ = 1 🪙 · <span class="cn">5颗星换1个金币</span></div>
+        <div class="coins ${anim && anim.coin ? 'pop' : ''}">${c.tokens > 0 ? '🪙'.repeat(Math.min(c.tokens, 8)) + (c.tokens > 8 ? ` <b style="font-size:22px">+${c.tokens - 8}</b>` : '') : '<span class="no-coin">No coins yet · 还没有金币</span>'}</div>
+        <button class="spin-btn ${c.tokens > 0 ? 'ready' : ''}" data-act="spin" ${c.tokens > 0 ? '' : 'disabled'}>SPIN! <span class="cn">转一转!</span><small>${c.tokens} 🪙 (Enter)</small></button>
+        <div class="cp-album" data-act="goAlbum">📒 My stickers 我的贴纸: <b>${got}</b> / ${STICKERS.length} →</div>
+      </div></div>`;
+  },
+  award(s, d) {
+    const c = s.capsule; let ap = 0, coin = false;
+    if (d > 0) { c.stars += d; ap = d; while (c.stars >= 5) { c.stars -= 5; c.tokens++; coin = true; } }
+    else for (let i = 0; i < -d; i++) { if (c.stars > 0) { c.stars--; ap--; } else if (c.tokens > 0) { c.tokens--; c.stars = 4; ap--; } }
+    if (!ap) return {ok:false};
+    if (coin) setTimeout(() => toast('🪙 You got a coin! Spin the machine! · 得到金币！转一转！'), 300);
+    return {ok:true, applied:ap, coin};
+  }
+},
+/* ---------- 4. PANDA FOREST ---------- */
+panda: {
+  render(s, anim) {
+    const {lap, cur} = lapOf(s.panda, 30);
+    let newIdx = -1;
+    if (anim && anim.delta > 0) { const pv = lapOf(s.panda - anim.delta, 30); newIdx = pv.lap === lap ? pv.cur : 0; }
+    const ORDER = [2,3,1,4,0,5], POS = [7,19,31,69,81,93];
+    const stalks = POS.map((x, k) => {
+      const r = ORDER.indexOf(k), f = clamp(cur - r*5, 0, 5);
+      let segs = '';
+      for (let j = 0; j < 5; j++) {
+        const gi = r*5 + j, filled = j < f, isNew = filled && newIdx >= 0 && gi >= newIdx;
+        segs += `<div class="seg ${filled ? '' : 'empty'} ${filled && j === f - 1 ? 'top' : ''} ${isNew ? 'new' : ''}" ${isNew ? `style="animation-delay:${((gi - newIdx)*.12).toFixed(2)}s"` : ''}></div>`;
+      }
+      return `<div class="stalk" style="left:${x}%">${segs}</div>`;
+    }).join('');
+    const moods = [[0,'😴',"Zzz… I'm sleepy",'我困了'],[1,'🥺',"I'm hungry!",'我饿了！'],[8,'😋','Yummy bamboo!','竹子真好吃！'],[16,'😊','I feel so happy!','我好开心！'],[24,'🥳','Party time!','开派对啦！'],[30,'🤩','Best forest ever!','最棒的竹林！']];
+    const m = moods.filter(x => cur >= x[0]).pop();
+    const rnd = seeded(3 + lap); let flowers = '';
+    for (let i = 0; i < Math.floor(cur / 3); i++) flowers += `<span class="flower" style="left:${(4 + rnd()*90).toFixed(1)}%;bottom:${(1 + rnd()*8).toFixed(1)}%">${pick(['🌸','🌼','🌷','🍄'])}</span>`;
+    const forests = lap + (cur >= 30 ? 1 : 0);
+    const cls = anim && anim.delta > 0 ? 'munch' : cur >= 24 ? 'dance' : cur === 0 ? 'sleep' : '';
+    return `<div class="mtn m1"></div><div class="mtn m2"></div><div class="mtn m3"></div><div class="ground"></div>${stalks}${flowers}
+      <div class="panda-zone"><div class="bubble">${m[1]} ${m[2]}<br><span class="cn">${m[3]}</span></div>
+        <div class="panda ${cls}" data-act="pandaTap">🐼</div>${cur === 0 ? '<div class="zzz">💤</div>' : ''}${anim && anim.delta > 0 ? '<div class="bamboo-fly">🎋</div>' : ''}</div>
+      <div class="info-card"><div class="ic-title">🐼 Panda Forest <span class="cn">熊猫竹林</span></div>
+        <div class="bar green"><i style="width:${cur/30*100}%"></i></div>
+        <div class="ic-hint">🎋 ${cur} / 30 ${cur >= 30 ? '· Forest complete! <span class="cn">竹林完成！</span>' : `· ${30 - cur} more <span class="cn">还差${30 - cur}节</span>`}</div>
+        <div class="ic-tre">Forests 竹林: ${forests ? '🌳'.repeat(Math.min(forests, 10)) + (forests > 10 ? ' ×' + forests : '') : '—'}</div></div>`;
+  },
+  award(s, d) {
+    const b = s.panda; s.panda = Math.max(0, b + d); const ap = s.panda - b; if (!ap) return {ok:false};
+    let big = null;
+    if (ap > 0 && Math.floor(s.panda/30) > Math.floor(b/30)) big = {emoji:'🐼', en:'Bamboo forest complete! The panda is so happy!', cn:'竹林完成啦！熊猫好开心！'};
+    return {ok:true, applied:ap, big, delay:900};
+  }
+},
+/* ---------- 5. STAR RACE ---------- */
+race: {
+  render(s, anim) {
+    const r = s.race, G = state.settings.raceGoal;
+    const T = TEACHER_RACERS.find(x => x[0] === state.settings.teacherRacer) || TEACHER_RACERS[0];
+    const R = RACERS.find(x => x[0] === s.racer) || RACERS[0];
+    const L = v => 6 + (clamp(v, 0, G) / G) * 84;
+    let fm = r.me, ft = r.teacher;
+    if (anim && anim.who === 'me') fm = clamp(r.me - anim.delta, 0, G);
+    if (anim && anim.who === 't') ft = clamp(r.teacher - 1, 0, G);
+    const ticks = Array.from({length:G+1}, (_, i) => `<span class="tick" style="left:${L(i)}%">${i}</span>`).join('');
+    const tn = esc(state.settings.teacherName);
+    return `<div class="race-wrap">
+      <div class="race-head"><div class="score">
+        <div class="sc">${avatarHTML(s, 42)}<b>${esc(s.name)}</b><span>🏆 ${r.wins}</span></div><div class="vs">VS</div>
+        <div class="sc"><span class="t-emo">${T[0]}</span><b>${tn}</b><span>🏆 ${r.losses}</span></div></div></div>
+      <div class="track"><div class="finish" style="left:calc(${L(G)}% + 22px)"></div>
+        <div class="lane"><div class="lane-tag">${esc(s.name)}</div>${ticks}<div class="racer ${anim && anim.who === 'me' ? 'go' : ''}" id="rMe" style="left:${L(fm)}%"><div class="r-av">${avatarHTML(s, 34)}</div><span class="face ${R[1] ? 'flip' : ''}">${R[0]}</span></div></div>
+        <div class="lane"><div class="lane-tag">${tn}</div>${ticks}<div class="racer ${anim && anim.who === 't' ? 'go' : ''}" id="rT" style="left:${L(ft)}%"><span class="face ${T[1] ? 'flip' : ''}">${T[0]}</span></div></div>
+      </div>
+      <div class="race-btns">
+        <button class="btn tbtn" data-act="teacherPt" ${r.done ? 'disabled' : ''}>${T[0]} ${tn} +1 <small style="color:var(--muted)">(T)</small></button>
+        <button class="btn newrace ${r.done ? 'pulse' : ''}" data-act="newRace">🔁 New race <span class="cn">新比赛</span></button>
+        <label class="goal">🏁 Finish 终点 <select data-act="raceGoal">${[5,10,15,20].map(n => `<option value="${n}" ${n === G ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      </div></div>
+      ${r.done ? `<div class="race-result ${r.winner}">${r.winner === 'me' ? `🏆 ${esc(s.name)} wins! <span class="cn">你赢了！</span>` : `${T[0]} ${tn} wins this time! <span class="cn">下次你一定赢！加油！</span>`}</div>` : ''}`;
+  },
+  after(stage, s, anim) {
+    if (!anim) return;
+    const G = state.settings.raceGoal, L = v => 6 + (clamp(v, 0, G) / G) * 84;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const a = $('#rMe', stage), b = $('#rT', stage);
+      if (a) a.style.left = L(s.race.me) + '%'; if (b) b.style.left = L(s.race.teacher) + '%';
+    }));
+  },
+  award(s, d) {
+    const r = s.race, G = state.settings.raceGoal;
+    if (r.done) { toast('🔁 Press "New race" to play again · 开始新比赛'); return {ok:false}; }
+    const b = r.me; r.me = clamp(r.me + d, 0, G); const ap = r.me - b; if (!ap) return {ok:false};
+    let big = null;
+    if (r.me >= G) { r.done = true; r.winner = 'me'; r.wins++; big = {emoji:'🏆', en:`${s.name} wins the race!`, cn:'你赢了比赛！'}; }
+    return {ok:true, applied:ap, who:'me', big, delay:1050};
+  }
+},
+/* ---------- bonus: ALBUM ---------- */
+album: {
+  render(s) {
+    const st = s.capsule.stickers, got = STICKERS.filter(x => st[x[1]]).length;
+    return `<div class="album"><div class="album-head"><div><div class="ic-title">📒 ${esc(s.name)}'s Sticker Album <span class="cn">贴纸册</span></div>
+      <div class="ic-hint" style="color:var(--muted)">Tap a sticker to hear the word! <span class="cn">点一点，听单词！</span> · Win stickers in 🎰 Lucky Capsule</div></div>
+      <div class="album-prog">${got} / ${STICKERS.length}<div class="bar"><i style="width:${got/STICKERS.length*100}%"></i></div></div></div>
+      ${['s','r','c'].map(rk => `<div class="album-sec"><h4>${rk === 's' ? '🌟' : rk === 'r' ? '✨' : '⭐'} ${RARITY[rk].en} · <span class="cn">${RARITY[rk].cn}</span></h4><div class="album-grid">${
+        STICKERS.filter(x => x[3] === rk).map(x => { const n = st[x[1]];
+          return n ? `<button class="stk r-${rk}" data-act="sayWord" data-word="${x[1]}"><span class="se">${x[0]}</span><b>${x[1]}</b><small class="cn">${x[2]}</small>${n > 1 ? `<i>×${n}</i>` : ''}</button>`
+                   : `<div class="stk locked"><span class="se">?</span><b>???</b></div>`; }).join('')}</div></div>`).join('')}</div>`;
+  }
+},
+/* ---------- bonus: HALL OF FAME ---------- */
+fame: {
+  render(s) {
+    const arr = state.students.slice().sort((a, b) => b.total - a.total), top = arr.slice(0, 3);
+    const podium = [1,0,2].filter(i => top[i]).map(i => { const t = top[i];
+      return `<div class="pod p${i+1} ${t.id === s.id ? 'me' : ''}" data-pick="${t.id}"><div class="pod-av">${avatarHTML(t, i === 0 ? 96 : 76)}<span class="medal">${['🥇','🥈','🥉'][i]}</span></div><b>${esc(t.name)}</b><small>⭐ ${t.total}</small><div class="pod-block">${i+1}</div></div>`; }).join('');
+    const rest = arr.slice(3).map((t, k) => `<div class="fame-row ${t.id === s.id ? 'me' : ''}" data-pick="${t.id}"><span class="rank">${k+4}</span>${avatarHTML(t, 38)}<b>${esc(t.name)}</b>${t.cn ? `<small class="cn">${esc(t.cn)}</small>` : ''}<span class="fr-stars">⭐ ${t.total}</span></div>`).join('');
+    return `<div class="fame"><div class="fame-title">🏆 Hall of Fame <span class="cn">光荣榜</span></div><div style="color:var(--muted);font-weight:700">All-time stars from every game · 所有游戏的星星总数</div>
+      <div class="podium">${podium}</div>${rest ? `<div class="fame-list">${rest}</div>` : ''}</div>`;
+  }
+}
+};
+
+/* ================= rendering ================= */
+function renderTop() {
+  const s = cur(), el = $('#curChip');
+  $('#btnSound').textContent = state.settings.sound ? '🔊' : '🔇';
+  $('#btnFocus').textContent = state.focus ? '📋' : '🖥️';
+  document.body.classList.toggle('focus', !!state.focus);
+  if (!s) { el.innerHTML = `<span class="chip-empty">👈 Choose a student · 选择学生</span>`; return; }
+  const today = s.todayDate === todayStr() ? s.todayN : 0;
+  el.innerHTML = `${avatarHTML(s, 52)}<div class="chip-txt"><b>${esc(s.name)}</b>${s.cn ? `<span class="cn">${esc(s.cn)}</span>` : ''}</div>
+    <div class="chip-stats" id="chipStats"><span>☀️ ${today}<small>Today 今天</small></span><span>⭐ ${s.total}<small>Total 总共</small></span></div>`;
+}
+function renderList() {
+  const q = $('#search').value.trim().toLowerCase();
+  let arr = state.students.slice();
+  if (q) arr = arr.filter(s => (s.name + ' ' + s.cn + ' ' + (s.notes || '')).toLowerCase().includes(q));
+  const so = state.settings.sort;
+  arr.sort(so === 'stars' ? (a, b) => b.total - a.total : so === 'recent' ? (a, b) => (b.seen || 0) - (a.seen || 0) : (a, b) => a.name.localeCompare(b.name));
+  $('#count').textContent = state.students.length;
+  $('#sortSel').value = so;
+  $('#studentList').innerHTML = arr.length ? arr.map(s => `<div class="stu ${s.id === state.currentId ? 'on' : ''}" data-id="${s.id}">${avatarHTML(s, 46)}
+      <div class="stu-txt"><b>${esc(s.name)}</b><small>${s.cn ? `<span class="cn">${esc(s.cn)}</span> · ` : ''}⭐ ${s.total}</small></div>
+      <button class="stu-edit" data-edit="${s.id}" title="Edit 编辑">✏️</button></div>`).join('')
+    : `<div class="list-empty">${q ? 'No match 没有找到 🔍' : 'No students yet<br><span class="cn">还没有学生</span><br><br>Tap ＋ New to add one'}</div>`;
+}
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(t => `<button class="tab ${t.id === state.tab ? 'on' : ''}" data-tab="${t.id}"><span class="ti">${t.icon}</span><span>${t.en}<small class="cn">${t.cn}</small></span></button>`).join('');
+}
+function renderStage(anim) {
+  const stage = $('#stage'), s = cur();
+  if (!s) { stage.className = 'stage'; stage.innerHTML = welcomeHTML(); return; }
+  stage.className = 'stage theme-' + state.tab;
+  const g = GAMES[state.tab];
+  stage.innerHTML = g.render(s, anim);
+  if (g.after) g.after(stage, s, anim);
+}
+function renderControls() {
+  const c = $('#controls'), g = GAMES[state.tab];
+  if (!g.award || !cur()) { c.classList.add('hide'); return; }
+  c.classList.remove('hide');
+  c.innerHTML = `<button class="cbtn minus" data-award="-1" title="Take one away (− key)">−1</button>
+    <button class="cbtn plus" data-award="1" title="Space bar">⭐ +1</button>
+    <button class="cbtn plus2" data-award="2">+2</button>
+    <button class="cbtn plus5" data-award="5">+5</button>
+    <div class="c-sp"></div>
+    <div class="kbd-hint">Space = +1<br>− = −1</div>
+    <button class="cbtn reset" data-act="resetGame">↺ <span>Reset game<br><small class="cn">重置游戏</small></span></button>`;
+}
+function renderAll() { renderTop(); renderList(); renderTabs(); renderStage(); renderControls(); }
+function welcomeHTML() {
+  return `<div class="welcome"><div class="w-emoji">🌟🐼🚀</div><h1>Welcome to Star Buddies!</h1><h2 class="cn">欢迎来到星星伙伴！</h2>
+    <p>${state.students.length ? 'Choose a student from the list to start.' : 'Add your students, then pick a game. Every star makes something hatch, fly, pop or grow! ✨'}</p>
+    <div class="w-btns"><button class="btn primary big" data-act="addStudent">➕ Add a student 添加学生</button>
+    ${state.students.length ? '' : '<button class="btn big" data-act="demo">✨ Try a demo 试一试</button>'}
+    <button class="btn big" data-act="import">📂 Open backup 打开备份</button></div></div>`;
+}
+
+/* ================= actions ================= */
+function selectStudent(id) {
+  const s = state.students.find(x => x.id === id); if (!s) return;
+  state.currentId = id; s.seen = Date.now(); save(); sfx.pop(); renderAll();
+}
+function setTab(id) { if (state.tab === id) return; state.tab = id; save(); sfx.pop(); renderTabs(); renderStage(); renderControls(); }
+function award(delta, btn) {
+  const s = cur(); if (!s) { toast('👋 Add or choose a student first · 请先选择学生'); return; }
+  const g = GAMES[state.tab]; if (!g.award) return;
+  const res = g.award(s, delta); if (!res || !res.ok) return;
+  addTotal(s, res.applied); save();
+  renderTop(); renderList(); renderStage({delta:res.applied, who:res.who, coin:res.coin});
+  btn = btn || $(`#controls [data-award="${delta}"]`);
+  if (res.applied > 0) {
+    sfx.ding(); if (res.coin) setTimeout(sfx.coin, 200); if (state.tab === 'rocket') sfx.whoosh();
+    praise(); const cs = $('#chipStats'); if (cs) cs.classList.add('bump');
+    if (btn) { floatText(btn, `+${res.applied} ⭐`); const r = btn.getBoundingClientRect(); confetti(r.left + r.width/2, r.top, 30); }
+  } else { sfx.down(); if (btn) floatText(btn, String(res.applied)); }
+  if (res.big) setTimeout(() => celebrate(res.big), res.delay || 400);
+}
+let spinning = false;
+function drawSticker(c) {
+  const roll = () => { const r = Math.random()*100, rk = r < 7 ? 's' : r < 35 ? 'r' : 'c'; return pick(STICKERS.filter(x => x[3] === rk)); };
+  let st = roll(); if (c.stickers[st[1]] && Math.random() < .6) st = roll(); return st;
+}
+function spin() {
+  const s = cur(); if (!s || spinning) return;
+  const c = s.capsule;
+  if (c.tokens < 1) { toast('🪙 Earn 5 ⭐ to get a coin! · 集满5颗星换金币'); return; }
+  spinning = true; c.tokens--;
+  const st = drawSticker(c), isNew = !c.stickers[st[1]];
+  c.stickers[st[1]] = (c.stickers[st[1]] || 0) + 1; save();
+  const gl = $('#globe'), kn = $('#knob'), sb = $('.spin-btn');
+  if (gl) gl.classList.add('shake'); if (kn) kn.classList.add('turn'); if (sb) sb.disabled = true;
+  sfx.roll();
+  setTimeout(() => { const ch = $('#chute'); if (ch) ch.innerHTML = `<div class="drop-ball" style="--c:${RCOL[st[3]]}"></div>`; if (gl) gl.classList.remove('shake'); sfx.pop(); }, 1250);
+  setTimeout(() => { spinning = false; showReveal(s, st, isNew); }, 1900);
+}
+function showReveal(s, st, isNew) {
+  const stage = $('#stage'), R = RARITY[st[3]], n = s.capsule.stickers[st[1]];
+  const el = document.createElement('div'); el.className = 'reveal r-' + st[3];
+  el.innerHTML = `<div class="rays"></div><div class="reveal-card"><div class="cap-half top" style="--c:${RCOL[st[3]]}"></div><div class="cap-half bot"></div>
+    <div class="rv-emoji">${st[0]}</div><div class="rv-word">${esc(st[1])}</div><div class="rv-cn cn">${st[2]}</div><div class="rv-tag">${st[3] === 's' ? '🌟 ' : st[3] === 'r' ? '✨ ' : ''}${R.en} · ${R.cn}</div>
+    ${isNew ? '<div class="rv-new">NEW! 新的！</div>' : `<div class="rv-dup">×${n}</div>`}
+    <div class="rv-btns"><button class="btn" data-act="sayWord" data-word="${esc(st[1])}">🔈 Say it 读一读</button><button class="btn primary" data-act="closeReveal">Yay! 好耶! 🎉</button></div></div>`;
+  stage.appendChild(el);
+  const r = stage.getBoundingClientRect();
+  confetti(r.left + r.width/2, r.top + r.height/2, st[3] === 'c' ? 70 : st[3] === 'r' ? 120 : 200);
+  if (st[3] === 'c') sfx.ding(); else { sfx.sparkle(); setTimeout(sfx.fanfare, 250); if (st[3] === 's') rain(140); }
+  setTimeout(() => say(st[1]), 650);
+}
+function teacherPt() {
+  const s = cur(); if (!s) return;
+  const r = s.race, G = state.settings.raceGoal;
+  if (r.done) { toast('🔁 Press "New race" to play again · 开始新比赛'); return; }
+  r.teacher = Math.min(G, r.teacher + 1); sfx.pop();
+  if (r.teacher >= G) { r.done = true; r.winner = 't'; r.losses++; setTimeout(sfx.soft, 1000); }
+  save(); renderStage({who:'t', delta:1});
+}
+function newRace() { const s = cur(); if (!s) return; Object.assign(s.race, {me:0, teacher:0, done:false, winner:''}); save(); sfx.pop(); renderStage(); }
+function resetGameData(s, g) {
+  if (g === 'pet') s.pet = 0; else if (g === 'rocket') s.rocket = 0; else if (g === 'panda') s.panda = 0;
+  else if (g === 'capsule') s.capsule = {stars:0, tokens:0, stickers:{}};
+  else if (g === 'race') s.race = {me:0, teacher:0, wins:0, losses:0, done:false, winner:''};
+}
+async function resetGame() {
+  const s = cur(); if (!s) return;
+  const t = TABS.find(x => x.id === state.tab);
+  const extra = state.tab === 'capsule' ? '<br><small>This also clears the sticker album. <span class="cn">这也会清空贴纸册。</span></small>' : state.tab === 'race' ? '<br><small>Wins and scores go back to 0. <span class="cn">胜利次数也会清零。</span></small>' : '';
+  const r = await confirmBox({title:`↺ Reset ${t.icon} ${t.en}?`, msg:`Start <b>${t.en}</b> again for <b>${esc(s.name)}</b>?<br><span class="cn">为${esc(s.cn || s.name)}重新开始${t.cn}？</span>${extra}<br><small style="color:var(--muted)">Total stars ⭐ ${s.total} stay the same.</small>`, ok:'↺ Reset 重置', danger:true});
+  if (r !== '1') return;
+  resetGameData(s, state.tab); save(); renderAll(); toast('↺ Reset done · 已重置');
+}
+function makeDemo() {
+  const d = normStudent({name:'Lucy', cn:'露西', avatar:'🐰', color:'#ffb3c7', petType:'unicorn', petName:'Sparkle', total:41, pet:7, rocket:12, panda:9,
+    capsule:{stars:3, tokens:2, stickers:{apple:1, cat:2, rainbow:1, star:1}}, race:{me:4, teacher:3, wins:1, losses:0, done:false, winner:''}, notes:'Demo student — delete anytime'});
+  state.students.push(d); selectStudent(d.id); toast('✨ Demo student added — try the ⭐ +1 button!');
+}
+
+/* ---------- student editor ---------- */
+let draft = null;
+function resizeImage(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => { const img = new Image();
+      img.onload = () => { const S = 240, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), m = Math.min(img.width, img.height);
+        x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.drawImage(img, (img.width - m)/2, (img.height - m)/2, m, m, 0, 0, S, S); res(c.toDataURL('image/jpeg', .85)); };
+      img.onerror = rej; img.src = fr.result; };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+function openEditor(id) {
+  const ex = id ? state.students.find(s => s.id === id) : null;
+  const d = draft = ex ? JSON.parse(JSON.stringify(ex)) : newStudent();
+  openModal(`<h2>${ex ? '✏️ Edit student 编辑学生' : '➕ New student 新学生'}</h2>
+    <div class="ed-grid">
+      <div class="ed-photo"><div id="edAv"></div>
+        <label class="btn small primary">📷 Upload photo 上传照片<input type="file" id="edFile" accept="image/*" hidden></label>
+        <button class="btn small" data-ed="rmphoto">✖ Remove photo</button>
+        <span class="lbl">…or pick an avatar 头像</span><div class="pick">${AVATARS.map(a => `<button class="pk" data-ed="avatar" data-v="${a}">${a}</button>`).join('')}</div>
+        <span class="lbl">Color 颜色</span><div class="pick">${COLORS.map(c => `<button class="pk col" data-ed="color" data-v="${c}" style="background:${c}"></button>`).join('')}</div>
+      </div>
+      <div>
+        <label class="lbl" for="edName">English name 英文名 *</label><input class="inp" id="edName" maxlength="30" placeholder="e.g. Lucy" value="${esc(d.name)}">
+        <label class="lbl" for="edCn">Chinese name 中文名</label><input class="inp" id="edCn" maxlength="20" placeholder="例如：小明" value="${esc(d.cn)}">
+        <span class="lbl">🥚 Pet 宠物</span><div class="pick">${Object.entries(PETS).map(([k, p]) => `<button class="pk wide" data-ed="pet" data-v="${k}">${p.e} ${p.en}</button>`).join('')}</div>
+        <label class="lbl" for="edPet">Pet's name 宠物的名字</label><input class="inp" id="edPet" maxlength="20" placeholder="e.g. Lucky" value="${esc(d.petName)}">
+        <span class="lbl">🏁 Race buddy 赛车</span><div class="pick">${RACERS.map(r => `<button class="pk" data-ed="racer" data-v="${r[0]}">${r[0]}</button>`).join('')}</div>
+        <label class="lbl" for="edNotes">Notes 备注 (only you see this)</label><textarea class="inp" id="edNotes" rows="2" placeholder="Level, class time, likes…">${esc(d.notes)}</textarea>
+      </div>
+    </div>
+    <div class="modal-actions">${ex ? '<button class="btn soft-danger" data-ed="delete">🗑 Delete</button>' : ''}<span class="sp"></span>
+      <button class="btn" data-ed="cancel">Cancel 取消</button><button class="btn primary" data-ed="save">💾 Save 保存</button></div>`, 'wide');
+  const refresh = () => {
+    $('#edAv').innerHTML = avatarHTML(d, 120);
+    $$('#modalBox [data-ed]').forEach(b => {
+      const a = b.dataset.ed, v = b.dataset.v;
+      b.classList.toggle('sel', (a === 'avatar' && !d.photo && d.avatar === v) || (a === 'color' && d.color === v) || (a === 'pet' && d.petType === v) || (a === 'racer' && d.racer === v));
+    });
+  };
+  refresh();
+  $('#edFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { d.photo = await resizeImage(f); refresh(); } catch (err) { toast('⚠️ Could not read that picture'); }
+  });
+  modalHandler = e => {
+    const t = e.target.closest('[data-ed]'); if (!t) return;
+    const a = t.dataset.ed, v = t.dataset.v;
+    if (a === 'avatar') { d.avatar = v; d.photo = ''; }
+    else if (a === 'color') d.color = v;
+    else if (a === 'pet') d.petType = v;
+    else if (a === 'racer') d.racer = v;
+    else if (a === 'rmphoto') d.photo = '';
+    else if (a === 'cancel') return closeModal();
+    else if (a === 'delete') return deleteStudent(ex);
+    else if (a === 'save') {
+      const name = $('#edName').value.trim();
+      if (!name) { const i = $('#edName'); i.classList.remove('err'); void i.offsetWidth; i.classList.add('err'); i.focus(); toast('✏️ Please type a name · 请输入名字'); return; }
+      d.name = name; d.cn = $('#edCn').value.trim(); d.petName = $('#edPet').value.trim(); d.notes = $('#edNotes').value.trim();
+      if (ex) { Object.assign(ex, d); toast('✅ Saved · 已保存'); }
+      else { const n = normStudent(d); n.seen = Date.now(); state.students.push(n); state.currentId = n.id; sfx.fanfare(); rain(80); toast(`🎉 Welcome, ${esc(name)}! · 欢迎！`); }
+      save(); closeModal(); renderAll(); return;
+    }
+    refresh();
+  };
+  setTimeout(() => $('#edName') && $('#edName').focus(), 60);
+}
+async function deleteStudent(s) {
+  const r = await confirmBox({title:'🗑 Delete student?', msg:`Delete <b>${esc(s.name)}</b> and all their stars, pets and stickers?<br><span class="cn">删除这个学生和所有记录？</span><br><small style="color:var(--muted)">Tip: 💾 Save file first if you want a backup.</small>`, ok:'🗑 Delete 删除', danger:true});
+  if (r !== '1') return;
+  state.students = state.students.filter(x => x.id !== s.id);
+  if (state.currentId === s.id) state.currentId = state.students[0] ? state.students[0].id : null;
+  save(); renderAll(); toast('🗑 Deleted · 已删除');
+}
+
+/* ---------- save / load files ---------- */
+function exportJSON() {
+  const data = Object.assign({app:'StarBuddies', exported:new Date().toISOString()}, state);
+  const blob = new Blob([JSON.stringify(data, null, 1)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `star-buddies-backup-${todayStr()}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  toast('💾 Backup file downloaded · 已下载备份文件');
+}
+$('#fileImport').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let data;
+  try { data = JSON.parse(await f.text()); if (!data || !Array.isArray(data.students)) throw 0; }
+  catch (err) { toast('⚠️ That file is not a Star Buddies backup'); return; }
+  const r = await confirmBox({title:'📂 Open backup file', msg:`This file has <b>${data.students.length}</b> student(s).<br>How do you want to load it? <span class="cn">怎么导入？</span><br><br>
+      <b>Merge 合并</b> — add new students and update matching ones, keep everyone else.<br><b>Replace 替换</b> — use only what is in the file.`,
+    ok:'', extra:'<button class="btn primary" data-r="merge">➕ Merge 合并</button><button class="btn danger" data-r="replace">♻️ Replace 替换</button>'});
+  if (r === 'replace') { state = normState(data); }
+  else if (r === 'merge') {
+    const inc = normState(data).students;
+    inc.forEach(s => { const i = state.students.findIndex(x => x.id === s.id); if (i >= 0) state.students[i] = s; else state.students.push(s); });
+  } else return;
+  if (!cur()) state.currentId = state.students[0] ? state.students[0].id : null;
+  save(); renderAll(); toast(`📂 Loaded ${data.students.length} student(s) · 导入成功`);
+});
+const importJSON = () => $('#fileImport').click();
+
+/* ---------- settings ---------- */
+function openSettings() {
+  const s = cur(), S = state.settings;
+  openModal(`<h2>⚙️ Settings 设置</h2>
+    <div class="set-sec"><h3>🔊 Sound & voice 声音</h3>
+      <label class="toggle"><input type="checkbox" data-set="sound" ${S.sound ? 'checked' : ''}> Sound effects 音效</label>
+      <label class="toggle"><input type="checkbox" data-set="voice" ${S.voice ? 'checked' : ''}> Read English words aloud 朗读英语单词</label></div>
+    <div class="set-sec"><h3>🏁 Star Race 星星赛跑</h3>
+      <div class="row"><span>Your racer 老师的赛车:</span><div class="pick">${TEACHER_RACERS.map(t => `<button class="pk ${S.teacherRacer === t[0] ? 'sel' : ''}" data-set="tr" data-v="${t[0]}">${t[0]}</button>`).join('')}</div></div>
+      <div class="row" style="margin-top:8px"><span>Your name 老师名字:</span><input class="inp" style="max-width:220px" data-set="tname" maxlength="20" value="${esc(S.teacherName)}"></div></div>
+    <div class="set-sec"><h3>💾 Save & backup 保存与备份</h3>
+      <p>Everything saves automatically in this browser. Also download a backup file (JSON) every week — you can open it on any computer. <span class="cn">请定期下载备份文件。</span></p>
+      <div class="row"><button class="btn primary" data-set="export">💾 Download backup 下载备份</button><button class="btn" data-set="import">📂 Open backup 打开备份</button></div></div>
+    <div class="set-sec danger"><h3>↺ Reset 重置</h3>
+      <div class="row">${s ? `<button class="btn soft-danger" data-set="rStudent">↺ Reset ${esc(s.name)} (all games + stars)</button>` : ''}</div>
+      <div class="row" style="margin-top:8px"><span>Reset one game for <b>everyone</b>:</span><select class="inp" style="max-width:200px" id="rgSel">${TABS.filter(t => GAMES[t.id].award).map(t => `<option value="${t.id}">${t.icon} ${t.en}</option>`).join('')}</select><button class="btn soft-danger" data-set="rGameAll">↺ Reset</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn soft-danger" data-set="rAll">↺ All stars to 0 (keep students) 全部清零</button><button class="btn danger" data-set="wipe">🗑 Delete everything 全部删除</button></div></div>
+    <div class="set-sec"><h3>⌨️ Shortcuts 快捷键</h3>
+      <span class="kbd">Space</span> +1 ⭐ &nbsp; <span class="kbd">−</span> −1 &nbsp; <span class="kbd">1</span>–<span class="kbd">7</span> games &nbsp; <span class="kbd">F</span> focus mode &nbsp; <span class="kbd">Enter</span> spin capsule &nbsp; <span class="kbd">T</span> teacher +1 in race
+      <p style="margin-top:8px">💡 ClassIn tip: share this window, then press <b>F</b> to hide the student list so the game is big. Click the student's name in the list before class.</p></div>
+    <div class="modal-actions"><span class="sp"></span><button class="btn primary" data-set="close">Done 完成</button></div>`, 'wide');
+  modalHandler = async e => {
+    const t = e.target.closest('[data-set]'); if (!t) return;
+    const a = t.dataset.set;
+    if (a === 'sound' || a === 'voice') { S[a] = t.checked; save(); renderTop(); return; }
+    if (a === 'tr') { S.teacherRacer = t.dataset.v; save(); $$('#modalBox [data-set="tr"]').forEach(b => b.classList.toggle('sel', b === t)); if (state.tab === 'race') renderStage(); return; }
+    if (a === 'tname') return;
+    if (a === 'close') { closeModal(); return; }
+    if (a === 'export') return exportJSON();
+    if (a === 'import') { closeModal(); return importJSON(); }
+    if (a === 'rStudent' && s) {
+      if (await confirmBox({title:`↺ Reset ${esc(s.name)}?`, msg:`All games and stars for <b>${esc(s.name)}</b> go back to 0. Name and photo stay.<br><span class="cn">所有游戏和星星清零。</span>`, ok:'↺ Reset', danger:true}) !== '1') return;
+      ['pet','rocket','panda','capsule','race'].forEach(g => resetGameData(s, g)); s.total = 0; s.todayN = 0;
+      save(); renderAll(); toast('↺ Reset done · 已重置'); return;
+    }
+    if (a === 'rGameAll') {
+      const g = $('#rgSel').value, tb = TABS.find(x => x.id === g);
+      if (await confirmBox({title:`↺ Reset ${tb.icon} ${tb.en} for everyone?`, msg:`Every student's <b>${tb.en}</b> goes back to the start.<br><span class="cn">所有学生的${tb.cn}重新开始。</span>`, ok:'↺ Reset all', danger:true}) !== '1') return;
+      state.students.forEach(st => resetGameData(st, g)); save(); renderAll(); toast('↺ Reset done · 已重置'); return;
+    }
+    if (a === 'rAll') {
+      if (await confirmBox({title:'↺ All stars to 0?', msg:'Every student keeps their name and photo, but all games and stars start again.<br><span class="cn">所有学生的星星清零。</span>', ok:'↺ Reset everyone', danger:true}) !== '1') return;
+      state.students.forEach(st => { ['pet','rocket','panda','capsule','race'].forEach(g => resetGameData(st, g)); st.total = 0; st.todayN = 0; });
+      save(); renderAll(); toast('↺ Everyone starts fresh · 全部清零'); return;
+    }
+  };
+  $('#modalBox [data-set="tname"]').addEventListener('input', e => { S.teacherName = e.target.value.trim() || 'Teacher'; save(); });
+}
+async function wipeAll() {
+  const r = await confirmBox({title:'🗑 Delete everything?', msg:'All students, photos and stars will be deleted from this browser and from the cloud. This cannot be undone.<br><span class="cn">所有数据将被删除，无法恢复。</span>',
+    ok:'🗑 Delete all', danger:true, extra:'<button class="btn" data-r="backup">💾 Backup first</button>'});
+  if (r === 'backup') { exportJSON(); return; }
+  if (r !== '1') return;
+  const keep = state.settings; state = defaultState(); state.settings = keep; save(); renderAll(); toast('🗑 Everything deleted · 已全部删除');
+}
+
+/* ================= events ================= */
+$('#studentList').addEventListener('click', e => {
+  const ed = e.target.closest('[data-edit]'); if (ed) { openEditor(ed.dataset.edit); return; }
+  const it = e.target.closest('.stu'); if (it) selectStudent(it.dataset.id);
+});
+$('#tabs').addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) setTab(t.dataset.tab); });
+$('#controls').addEventListener('click', e => {
+  const b = e.target.closest('[data-award]'); if (b) { award(+b.dataset.award, b); return; }
+  if (e.target.closest('[data-act="resetGame"]')) resetGame();
+});
+$('#stage').addEventListener('click', e => {
+  const p = e.target.closest('[data-pick]'); if (p) { selectStudent(p.dataset.pick); return; }
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act;
+  if (a === 'spin') spin();
+  else if (a === 'goAlbum') setTab('album');
+  else if (a === 'teacherPt') teacherPt();
+  else if (a === 'newRace') newRace();
+  else if (a === 'sayWord') { sfx.pop(); say(t.dataset.word); }
+  else if (a === 'closeReveal') { const r = $('.reveal'); if (r) r.remove(); renderStage(); }
+  else if (a === 'addStudent') openEditor(null);
+  else if (a === 'demo') makeDemo();
+  else if (a === 'import') importJSON();
+  else if (a === 'petTap' || a === 'pandaTap') {
+    sfx.pop(); const h = document.createElement('div'); h.className = 'heart-pop'; h.textContent = pick(['💖','💕','😊','✨','💛']);
+    const sr = $('#stage').getBoundingClientRect(), tr = t.getBoundingClientRect();
+    h.style.left = (tr.left - sr.left + tr.width/2 - 20) + 'px'; h.style.top = (tr.top - sr.top - 10) + 'px';
+    $('#stage').appendChild(h); setTimeout(() => h.remove(), 1000);
+    t.style.transform = 'scale(1.12)'; setTimeout(() => t.style.transform = '', 180);
+  }
+});
+$('#stage').addEventListener('change', e => {
+  if (e.target.matches('[data-act="raceGoal"]')) {
+    state.settings.raceGoal = +e.target.value;
+    const s = cur(); if (s) Object.assign(s.race, {me:0, teacher:0, done:false, winner:''});
+    save(); renderStage(); toast(`🏁 New race to ${state.settings.raceGoal}! · 新比赛`);
+  }
+});
+$('#btnAdd').addEventListener('click', () => openEditor(null));
+$('#btnExport').addEventListener('click', exportJSON);
+$('#btnImport').addEventListener('click', importJSON);
+$('#btnSettings').addEventListener('click', openSettings);
+$('#btnSound').addEventListener('click', () => { state.settings.sound = !state.settings.sound; save(); renderTop(); if (state.settings.sound) sfx.ding(); });
+$('#btnFocus').addEventListener('click', () => { state.focus = !state.focus; save(); renderTop(); });
+$('#search').addEventListener('input', renderList);
+$('#sortSel').addEventListener('change', e => { state.settings.sort = e.target.value; save(); renderList(); });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('.modal')) b.blur(); });
+// route the wipe button to the dedicated handler
+document.addEventListener('click', e => { if (e.target.closest('[data-set="wipe"]')) { e.stopPropagation(); wipeAll(); } }, true);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if ($('#modal').classList.contains('show')) closeModal(true); $('#celebrate').classList.remove('show'); return; }
+  if ($('#modal').classList.contains('show') || e.target.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (k === ' ' || k === 'ArrowUp' || k === '+' || k === '=') { e.preventDefault(); award(1); }
+  else if (k === '-' || k === 'ArrowDown') { e.preventDefault(); award(-1); }
+  else if (/^[1-7]$/.test(k)) setTab(TABS[+k - 1].id);
+  else if (k === 'f' || k === 'F') { state.focus = !state.focus; save(); renderTop(); }
+  else if (k === 'Enter' && state.tab === 'capsule') { const r = $('.reveal'); if (r) { r.remove(); renderStage(); } else spin(); }
+  else if ((k === 't' || k === 'T') && state.tab === 'race') teacherPt();
+});
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
+/* ================= start ================= */
+if (!cur() && state.students.length) state.currentId = state.students[0].id;
+renderAll();
+cloud.start();
+})();
+</script>
+</body>
+</html>
